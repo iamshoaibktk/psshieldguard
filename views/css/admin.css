@@ -1,0 +1,121 @@
+.pssg-wrap {
+  border-radius: 8px;
+  border: 1px solid #d6dce1;
+}
+
+.pssg-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.pssg-header h2 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 600;
+}
+
+.pssg-cards {
+  margin-bottom: 12px;
+}
+
+.pssg-card {
+  border-radius: 8px;
+  color: #fff;
+  padding: 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+  min-height: 82px;
+}
+
+.pssg-card i {
+  font-size: 21px;
+}
+
+.pssg-card span {
+  display: block;
+  font-size: 12px;
+  opacity: .92;
+}
+
+.pssg-card strong {
+  display: block;
+  font-size: 23px;
+  line-height: 1.2;
+}
+
+.card-blue { background: linear-gradient(135deg, #2980b9, #3498db); }
+.card-red { background: linear-gradient(135deg, #c0392b, #e74c3c); }
+.card-orange { background: linear-gradient(135deg, #d68910, #f39c12); }
+.card-purple { background: linear-gradient(135deg, #7d3c98, #9b59b6); }
+.card-teal { background: linear-gradient(135deg, #117a65, #1abc9c); }
+
+.pssg-panel {
+  border-radius: 8px;
+  border: 1px solid #d6dce1;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .05);
+}
+
+.pssg-panel h3 {
+  margin-top: 0;
+}
+
+.pssg-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pssg-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  align-items: center;
+  border-bottom: 1px solid #f0f2f4;
+  padding: 6px 0;
+}
+
+.pssg-filters {
+  margin-bottom: 12px;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.pssg-bulk-actions {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+  align-items: center;
+}
+
+.pssg-table code {
+  background: #f5f7fa;
+  color: #1f3550;
+  padding: 2px 4px;
+}
+
+.pssg-actions-inline {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.pssg-actions-inline form {
+  margin: 0;
+}
+
+.pssg-pagination {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  flex-wrap: wrap;
+}
+
+.pssg-settings .form-wrapper {
+  margin-bottom: 0;
+}

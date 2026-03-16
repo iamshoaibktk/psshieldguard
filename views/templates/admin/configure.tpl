@@ -1,140 +1,248 @@
-<div class="psshieldguard-dashboard">
-  <div class="psshieldguard-headline">
-    <h2>PS Shield Guard</h2>
-    <p>Traffic monitor and malicious IP firewall for PrestaShop 8+</p>
+<div class="pssg-wrap panel">
+  <div class="pssg-header">
+    <div>
+      <h2><i class="icon-shield"></i> {l s='PS Shield Guard' d='Modules.Psshieldguard.Admin'}</h2>
+      <p class="text-muted">{l s='Enterprise firewall dashboard for PrestaShop 8+' d='Modules.Psshieldguard.Admin'}</p>
+    </div>
+    <span class="label label-info">{$scope_label|escape:'htmlall':'UTF-8'}</span>
   </div>
 
-  <div class="psshieldguard-stats">
-    <div class="psshieldguard-card">
-      <span>Total IPs</span>
-      <strong>{$stats.total_ips|intval}</strong>
+  <div class="row pssg-cards">
+    <div class="col-lg-2 col-md-4 col-sm-6">
+      <div class="pssg-card card-blue">
+        <i class="icon-line-chart"></i>
+        <div>
+          <span>{l s='Total Requests' d='Modules.Psshieldguard.Admin'}</span>
+          <strong>{$stats.total_requests|intval}</strong>
+        </div>
+      </div>
     </div>
-    <div class="psshieldguard-card">
-      <span>Blocked IPs</span>
-      <strong>{$stats.blocked_ips|intval}</strong>
+    <div class="col-lg-2 col-md-4 col-sm-6">
+      <div class="pssg-card card-red">
+        <i class="icon-ban"></i>
+        <div>
+          <span>{l s='Blocked Requests' d='Modules.Psshieldguard.Admin'}</span>
+          <strong>{$stats.blocked_requests|intval}</strong>
+        </div>
+      </div>
     </div>
-    <div class="psshieldguard-card">
-      <span>Whitelisted IPs</span>
-      <strong>{$stats.whitelisted_ips|intval}</strong>
+    <div class="col-lg-2 col-md-4 col-sm-6">
+      <div class="pssg-card card-orange">
+        <i class="icon-warning-sign"></i>
+        <div>
+          <span>{l s='Active Threats' d='Modules.Psshieldguard.Admin'}</span>
+          <strong>{$stats.active_threats|intval}</strong>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-2 col-md-4 col-sm-6">
+      <div class="pssg-card card-purple">
+        <i class="icon-lock"></i>
+        <div>
+          <span>{l s='Blocked IPs' d='Modules.Psshieldguard.Admin'}</span>
+          <strong>{$stats.blocked_ips|intval}</strong>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-2 col-md-4 col-sm-6">
+      <div class="pssg-card card-teal">
+        <i class="icon-android"></i>
+        <div>
+          <span>{l s='Bot Detections (24h)' d='Modules.Psshieldguard.Admin'}</span>
+          <strong>{$stats.bot_detections|intval}</strong>
+        </div>
+      </div>
     </div>
   </div>
 
-  <div class="psshieldguard-glass">
-    <h3>Protection Settings</h3>
-    <form method="post" action="{$module_link|escape:'htmlall':'UTF-8'}" class="psshieldguard-grid-form">
-      <input type="hidden" name="submitPsshieldguardSettings" value="1">
+  <div class="row pssg-panels">
+    <div class="col-lg-8">
+      <div class="panel pssg-panel">
+        <h3><i class="icon-bar-chart"></i> {l s='Traffic Analytics (Last 60 Minutes)' d='Modules.Psshieldguard.Admin'}</h3>
+        <canvas id="pssgTrafficChart" height="120"></canvas>
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <div class="panel pssg-panel">
+        <h3><i class="icon-fire"></i> {l s='Top Attacking IPs' d='Modules.Psshieldguard.Admin'}</h3>
+        <ul class="pssg-list">
+          {if $top_ips|@count}
+            {foreach from=$top_ips item=item}
+              <li><code>{$item.ip_address|escape:'htmlall':'UTF-8'}</code> <span class="badge">{$item.hits|intval}</span></li>
+            {/foreach}
+          {else}
+            <li>{l s='No data yet.' d='Modules.Psshieldguard.Admin'}</li>
+          {/if}
+        </ul>
+      </div>
+    </div>
+  </div>
 
-      <label>
-        Module Status
-        <select name="PSSHIELDGUARD_ENABLED">
-          <option value="1" {if $enabled}selected{/if}>Enabled</option>
-          <option value="0" {if !$enabled}selected{/if}>Disabled</option>
-        </select>
-      </label>
+  <div class="row pssg-panels">
+    <div class="col-lg-6">
+      <div class="panel pssg-panel">
+        <h3><i class="icon-flag"></i> {l s='Top Countries' d='Modules.Psshieldguard.Admin'}</h3>
+        <ul class="pssg-list">
+          {if $top_countries|@count}
+            {foreach from=$top_countries item=item}
+              <li><strong>{$item.country_iso|default:'--'|escape:'htmlall':'UTF-8'}</strong> <span class="badge">{$item.hits|intval}</span></li>
+            {/foreach}
+          {else}
+            <li>{l s='No data yet.' d='Modules.Psshieldguard.Admin'}</li>
+          {/if}
+        </ul>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="panel pssg-panel">
+        <h3><i class="icon-bolt"></i> {l s='Top Attack Patterns' d='Modules.Psshieldguard.Admin'}</h3>
+        <ul class="pssg-list">
+          {if $top_patterns|@count}
+            {foreach from=$top_patterns item=item}
+              <li><span>{$item.pattern_key|default:'unknown'|escape:'htmlall':'UTF-8'}</span> <span class="badge">{$item.hits|intval}</span></li>
+            {/foreach}
+          {else}
+            <li>{l s='No data yet.' d='Modules.Psshieldguard.Admin'}</li>
+          {/if}
+        </ul>
+      </div>
+    </div>
+  </div>
 
-      <label>
-        Detection Window (seconds)
-        <input type="number" min="5" name="PSSHIELDGUARD_WINDOW_SECONDS" value="{$window_seconds|intval}">
-      </label>
+  <div class="panel pssg-panel pssg-settings">
+    {$settings_form nofilter}
+  </div>
 
-      <label>
-        Max Requests Per Window
-        <input type="number" min="10" name="PSSHIELDGUARD_MAX_REQUESTS" value="{$max_requests|intval}">
-      </label>
+  <div class="panel pssg-panel">
+    <h3><i class="icon-globe"></i> {l s='Advanced IP Management' d='Modules.Psshieldguard.Admin'}</h3>
 
-      <label>
-        Auto Ban Duration (minutes)
-        <input type="number" min="1" name="PSSHIELDGUARD_BAN_MINUTES" value="{$ban_minutes|intval}">
-      </label>
-
-      <button type="submit" class="btn btn-primary">Save Settings</button>
+    <form method="get" action="{$module_link|escape:'htmlall':'UTF-8'}" class="form-inline pssg-filters">
+      <input type="hidden" name="configure" value="psshieldguard">
+      <input type="hidden" name="token" value="{$csrf_token|escape:'htmlall':'UTF-8'}">
+      <input type="text" class="form-control" name="pssg_search" value="{$filters.search|escape:'htmlall':'UTF-8'}" placeholder="{l s='Search IP or country' d='Modules.Psshieldguard.Admin'}">
+      <select class="form-control" name="pssg_limit">
+        <option value="25" {if $filters.limit == 25}selected{/if}>25</option>
+        <option value="50" {if $filters.limit == 50}selected{/if}>50</option>
+        <option value="100" {if $filters.limit == 100}selected{/if}>100</option>
+      </select>
+      <button type="submit" class="btn btn-default">{l s='Filter' d='Modules.Psshieldguard.Admin'}</button>
     </form>
-  </div>
 
-  <div class="psshieldguard-glass">
-    <h3>Manual IP Action</h3>
-    <form method="post" action="{$module_link|escape:'htmlall':'UTF-8'}" class="psshieldguard-grid-form psshieldguard-manual-form">
-      <input type="hidden" name="submitPsshieldguardAction" value="1">
-      <label>
-        IP Address
-        <input type="text" name="ip_address" placeholder="e.g. 203.0.113.9" required>
-      </label>
-      <label>
-        Action
-        <select name="ip_action">
-          <option value="block">Block</option>
-          <option value="unblock">Unblock</option>
-          <option value="whitelist">Whitelist</option>
-          <option value="unwhitelist">Remove Whitelist</option>
+    <form method="post" action="{$module_link|escape:'htmlall':'UTF-8'}">
+      <input type="hidden" name="pssg_token" value="{$csrf_token|escape:'htmlall':'UTF-8'}">
+      <input type="hidden" name="submitPsshieldguardBulkAction" value="1">
+
+      <div class="pssg-bulk-actions">
+        <select class="form-control" name="bulk_action">
+          <option value="bulk_block">{l s='Bulk Block' d='Modules.Psshieldguard.Admin'}</option>
+          <option value="bulk_unblock">{l s='Bulk Unblock' d='Modules.Psshieldguard.Admin'}</option>
+          <option value="bulk_whitelist">{l s='Bulk Whitelist' d='Modules.Psshieldguard.Admin'}</option>
+          <option value="bulk_remove">{l s='Bulk Remove' d='Modules.Psshieldguard.Admin'}</option>
         </select>
-      </label>
-      <button type="submit" class="btn btn-default">Apply</button>
+        <button type="submit" class="btn btn-primary">{l s='Apply' d='Modules.Psshieldguard.Admin'}</button>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table table-striped pssg-table">
+          <thead>
+            <tr>
+              <th><input type="checkbox" id="pssg-select-all"></th>
+              <th>{l s='IP' d='Modules.Psshieldguard.Admin'}</th>
+              <th>{l s='Score' d='Modules.Psshieldguard.Admin'}</th>
+              <th>{l s='Total Requests' d='Modules.Psshieldguard.Admin'}</th>
+              <th>{l s='Blocked Requests' d='Modules.Psshieldguard.Admin'}</th>
+              <th>{l s='Country' d='Modules.Psshieldguard.Admin'}</th>
+              <th>{l s='Last Visit' d='Modules.Psshieldguard.Admin'}</th>
+              <th>{l s='Status' d='Modules.Psshieldguard.Admin'}</th>
+              <th>{l s='Actions' d='Modules.Psshieldguard.Admin'}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {if $ip_rows|@count}
+              {foreach from=$ip_rows item=row}
+                <tr>
+                  <td><input type="checkbox" name="selected_ips[]" value="{$row.ip_address|escape:'htmlall':'UTF-8'}"></td>
+                  <td><code>{$row.ip_address|escape:'htmlall':'UTF-8'}</code></td>
+                  <td><span class="badge">{$row.score|string_format:'%.2f'}</span></td>
+                  <td>{$row.total_requests|intval}</td>
+                  <td>{$row.blocked_requests|intval}</td>
+                  <td>{$row.country_iso|default:'--'|escape:'htmlall':'UTF-8'}</td>
+                  <td>{$row.last_request_at|default:'-'|escape:'htmlall':'UTF-8'}</td>
+                  <td>
+                    {if $row.is_whitelisted}
+                      <span class="label label-success">{l s='Whitelisted' d='Modules.Psshieldguard.Admin'}</span>
+                    {elseif $row.is_blocked}
+                      <span class="label label-danger">{l s='Blocked' d='Modules.Psshieldguard.Admin'}</span>
+                    {else}
+                      <span class="label label-default">{l s='Monitor' d='Modules.Psshieldguard.Admin'}</span>
+                    {/if}
+                  </td>
+                  <td>
+                    <div class="pssg-actions-inline">
+                      {if $row.is_blocked}
+                        <a class="btn btn-xs btn-success" href="{$module_link|escape:'htmlall':'UTF-8'}&submitPsshieldguardIpAction=1&pssg_token={$csrf_token|escape:'url'}&ip_address={$row.ip_address|escape:'url'}&ip_action=unblock">{l s='Unblock' d='Modules.Psshieldguard.Admin'}</a>
+                      {else}
+                        <a class="btn btn-xs btn-danger" href="{$module_link|escape:'htmlall':'UTF-8'}&submitPsshieldguardIpAction=1&pssg_token={$csrf_token|escape:'url'}&ip_address={$row.ip_address|escape:'url'}&ip_action=block">{l s='Block' d='Modules.Psshieldguard.Admin'}</a>
+                      {/if}
+
+                      {if $row.is_whitelisted}
+                        <a class="btn btn-xs btn-warning" href="{$module_link|escape:'htmlall':'UTF-8'}&submitPsshieldguardIpAction=1&pssg_token={$csrf_token|escape:'url'}&ip_address={$row.ip_address|escape:'url'}&ip_action=unwhitelist">{l s='Unwhitelist' d='Modules.Psshieldguard.Admin'}</a>
+                      {else}
+                        <a class="btn btn-xs btn-info" href="{$module_link|escape:'htmlall':'UTF-8'}&submitPsshieldguardIpAction=1&pssg_token={$csrf_token|escape:'url'}&ip_address={$row.ip_address|escape:'url'}&ip_action=whitelist">{l s='Whitelist' d='Modules.Psshieldguard.Admin'}</a>
+                      {/if}
+                    </div>
+                  </td>
+                </tr>
+              {/foreach}
+            {else}
+              <tr>
+                <td colspan="9">{l s='No IP records found.' d='Modules.Psshieldguard.Admin'}</td>
+              </tr>
+            {/if}
+          </tbody>
+        </table>
+      </div>
     </form>
+
+    <div class="pssg-pagination">
+      <span>{l s='Total records:' d='Modules.Psshieldguard.Admin'} {$pagination.total|intval}</span>
+      <span>{l s='Page' d='Modules.Psshieldguard.Admin'} {$pagination.page|intval} / {$pagination.pages|intval}</span>
+      {if $pagination.page > 1}
+        <a class="btn btn-default btn-xs" href="{$module_link|escape:'htmlall':'UTF-8'}&pssg_page={$pagination.page-1|intval}&pssg_limit={$filters.limit|intval}&pssg_search={$filters.search|escape:'url'}">{l s='Prev' d='Modules.Psshieldguard.Admin'}</a>
+      {/if}
+      {if $pagination.page < $pagination.pages}
+        <a class="btn btn-default btn-xs" href="{$module_link|escape:'htmlall':'UTF-8'}&pssg_page={$pagination.page+1|intval}&pssg_limit={$filters.limit|intval}&pssg_search={$filters.search|escape:'url'}">{l s='Next' d='Modules.Psshieldguard.Admin'}</a>
+      {/if}
+    </div>
   </div>
 
-  <div class="psshieldguard-glass">
-    <h3>IP Activity</h3>
+  <div class="panel pssg-panel">
+    <h3><i class="icon-time"></i> {l s='Recent Security Events' d='Modules.Psshieldguard.Admin'}</h3>
     <div class="table-responsive">
-      <table class="table psshieldguard-table">
+      <table class="table table-condensed">
         <thead>
           <tr>
-            <th>IP Address</th>
-            <th>Total Visits</th>
-            <th>Window Hits</th>
-            <th>Last Visit</th>
-            <th>Status</th>
-            <th>Reason</th>
-            <th>Action</th>
+            <th>{l s='Date' d='Modules.Psshieldguard.Admin'}</th>
+            <th>{l s='Event' d='Modules.Psshieldguard.Admin'}</th>
+            <th>{l s='IP' d='Modules.Psshieldguard.Admin'}</th>
+            <th>{l s='Action' d='Modules.Psshieldguard.Admin'}</th>
+            <th>{l s='URI' d='Modules.Psshieldguard.Admin'}</th>
           </tr>
         </thead>
         <tbody>
-          {if $ip_rows|@count}
-            {foreach from=$ip_rows item=row}
+          {if $recent_events|@count}
+            {foreach from=$recent_events item=event}
               <tr>
-                <td><code>{$row.ip_address|escape:'htmlall':'UTF-8'}</code></td>
-                <td>{$row.total_requests|intval}</td>
-                <td>{$row.window_requests|intval}</td>
-                <td>{if $row.last_request_at}{$row.last_request_at|escape:'htmlall':'UTF-8'}{else}-{/if}</td>
-                <td>
-                  {if $row.is_whitelisted}
-                    <span class="label label-success">Whitelisted</span>
-                  {elseif $row.is_blocked}
-                    <span class="label label-danger">Blocked</span>
-                  {else}
-                    <span class="label label-default">Active</span>
-                  {/if}
-                </td>
-                <td>{if $row.blocked_reason}{$row.blocked_reason|escape:'htmlall':'UTF-8'}{else}-{/if}</td>
-                <td class="psshieldguard-actions">
-                  <form method="post" action="{$module_link|escape:'htmlall':'UTF-8'}">
-                    <input type="hidden" name="submitPsshieldguardAction" value="1">
-                    <input type="hidden" name="ip_address" value="{$row.ip_address|escape:'htmlall':'UTF-8'}">
-                    {if $row.is_blocked}
-                      <input type="hidden" name="ip_action" value="unblock">
-                      <button type="submit" class="btn btn-xs btn-success">Unblock</button>
-                    {else}
-                      <input type="hidden" name="ip_action" value="block">
-                      <button type="submit" class="btn btn-xs btn-danger">Block</button>
-                    {/if}
-                  </form>
-
-                  <form method="post" action="{$module_link|escape:'htmlall':'UTF-8'}">
-                    <input type="hidden" name="submitPsshieldguardAction" value="1">
-                    <input type="hidden" name="ip_address" value="{$row.ip_address|escape:'htmlall':'UTF-8'}">
-                    {if $row.is_whitelisted}
-                      <input type="hidden" name="ip_action" value="unwhitelist">
-                      <button type="submit" class="btn btn-xs btn-warning">Unwhitelist</button>
-                    {else}
-                      <input type="hidden" name="ip_action" value="whitelist">
-                      <button type="submit" class="btn btn-xs btn-info">Whitelist</button>
-                    {/if}
-                  </form>
-                </td>
+                <td>{$event.created_at|escape:'htmlall':'UTF-8'}</td>
+                <td>{$event.event_type|escape:'htmlall':'UTF-8'}</td>
+                <td><code>{$event.ip_address|escape:'htmlall':'UTF-8'}</code></td>
+                <td>{$event.action_taken|escape:'htmlall':'UTF-8'}</td>
+                <td>{$event.request_uri|default:'-'|escape:'htmlall':'UTF-8'}</td>
               </tr>
             {/foreach}
           {else}
             <tr>
-              <td colspan="7">No traffic data captured yet.</td>
+              <td colspan="5">{l s='No recent security events.' d='Modules.Psshieldguard.Admin'}</td>
             </tr>
           {/if}
         </tbody>
@@ -143,91 +251,11 @@
   </div>
 </div>
 
-<style>
-.psshieldguard-dashboard {
-  --glass-bg: rgba(255, 255, 255, 0.25);
-  --glass-border: rgba(255, 255, 255, 0.55);
-  --surface: linear-gradient(130deg, #d7f8ff 0%, #dfe8ff 45%, #ffe5ec 100%);
-  --text: #213047;
-  padding: 20px;
-  border-radius: 18px;
-  background: var(--surface);
-  color: var(--text);
-}
-.psshieldguard-headline h2 {
-  margin: 0;
-  font-weight: 700;
-  letter-spacing: 0.2px;
-}
-.psshieldguard-headline p {
-  margin: 4px 0 16px;
-  opacity: 0.85;
-}
-.psshieldguard-stats {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(150px, 1fr));
-  gap: 12px;
-  margin-bottom: 16px;
-}
-.psshieldguard-card,
-.psshieldguard-glass {
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
-  box-shadow: 0 8px 24px rgba(26, 44, 74, 0.12);
-  border-radius: 14px;
-  backdrop-filter: blur(9px);
-  -webkit-backdrop-filter: blur(9px);
-}
-.psshieldguard-card {
-  padding: 14px;
-}
-.psshieldguard-card span {
-  display: block;
-  font-size: 12px;
-  opacity: 0.75;
-}
-.psshieldguard-card strong {
-  font-size: 26px;
-  line-height: 1;
-}
-.psshieldguard-glass {
-  margin-top: 14px;
-  padding: 16px;
-}
-.psshieldguard-grid-form {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 10px;
-  align-items: end;
-}
-.psshieldguard-grid-form label {
-  display: flex;
-  flex-direction: column;
-  font-weight: 600;
-  gap: 6px;
-}
-.psshieldguard-grid-form input,
-.psshieldguard-grid-form select {
-  width: 100%;
-}
-.psshieldguard-manual-form {
-  grid-template-columns: 2fr 1fr auto;
-}
-.psshieldguard-table {
-  margin-top: 10px;
-  background: rgba(255, 255, 255, 0.38);
-}
-.psshieldguard-actions {
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-@media (max-width: 900px) {
-  .psshieldguard-stats {
-    grid-template-columns: 1fr;
-  }
-  .psshieldguard-manual-form {
-    grid-template-columns: 1fr;
-  }
-}
-</style>
+<script>
+window.pssgChartData = {
+  labels: {$chart_labels nofilter},
+  requests: {$chart_requests nofilter},
+  blocked: {$chart_blocked nofilter},
+  bots: {$chart_bots nofilter}
+};
+</script>

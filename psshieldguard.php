@@ -196,6 +196,7 @@ class Psshieldguard extends Module
             'top_countries' => $this->getRepository()->getTopCountries($shopId),
             'top_patterns' => $this->getRepository()->getTopPatterns($shopId),
             'geo_settings' => $geoSettings,
+            'geo_status' => $this->getGeoStatus($geoSettings),
             'geo_country_tags' => $this->parseCountryList((string) $geoSettings['country_list']),
             'recent_events' => $this->getRepository()->getRecentEvents($shopId, 30),
             'ip_rows' => $listing['rows'] ?? [],
@@ -567,6 +568,87 @@ class Psshieldguard extends Module
             'geoip_db_path' => (string) $this->getContextConfigValue('PSSHIELDGUARD_GEOIP_DB_PATH', ''),
             'trust_headers' => (int) $this->getContextConfigValue('PSSHIELDGUARD_GEO_TRUST_HEADERS', 1),
         ];
+    }
+
+    /** @param array<string, mixed> $geoSettings */
+    private function getGeoStatus(array $geoSettings): array
+    {
+        $lookupMode = strtolower((string) ($geoSettings['lookup_mode'] ?? 'auto'));
+        $customPath = trim((string) ($geoSettings['geoip_db_path'] ?? ''));
+        $resolvedPath = $this->resolveGeoDatabasePathForStatus($customPath);
+        $hasDbFile = $resolvedPath !== '' && is_file($resolvedPath) && is_readable($resolvedPath);
+
+        $hasGeoIpLibrary = class_exists('\\GeoIp2\\Database\\Reader');
+        $psGeolocationEnabled = (bool) Configuration::get('PS_GEOLOCATION_ENABLED');
+
+        $headerAllowed = (int) ($geoSettings['trust_headers'] ?? 1) === 1;
+        $headerAvailable = !empty($_SERVER['HTTP_CF_IPCOUNTRY']) || !empty($_SERVER['GEOIP_COUNTRY_CODE']) || !empty($_SERVER['HTTP_X_COUNTRY_CODE']);
+
+        $maxmindRequired = in_array($lookupMode, ['auto', 'maxmind'], true);
+        $headerRequired = in_array($lookupMode, ['auto', 'header'], true);
+
+        $isReady = true;
+        $messages = [];
+
+        if ($maxmindRequired && !$hasGeoIpLibrary) {
+            $isReady = false;
+            $messages[] = $this->trans('GeoIP2 library is missing from your PHP vendor stack.', [], 'Modules.Psshieldguard.Admin');
+        }
+
+        if ($maxmindRequired && !$hasDbFile) {
+            $isReady = false;
+            $messages[] = $this->trans('MaxMind database file is not configured or not readable.', [], 'Modules.Psshieldguard.Admin');
+        }
+
+        if ($lookupMode === 'header' && !$headerAllowed) {
+            $isReady = false;
+            $messages[] = $this->trans('Header lookup mode is selected but header trust is disabled.', [], 'Modules.Psshieldguard.Admin');
+        }
+
+        if ($headerRequired && $headerAllowed && !$headerAvailable) {
+            $messages[] = $this->trans('No country headers detected in this request. Header mode may not resolve countries.', [], 'Modules.Psshieldguard.Admin');
+        }
+
+        if (!$psGeolocationEnabled) {
+            $messages[] = $this->trans('PrestaShop geolocation appears disabled. For best MaxMind management, enable it in International > Geolocation.', [], 'Modules.Psshieldguard.Admin');
+        }
+
+        if ($customPath === '' && !$hasDbFile) {
+            $messages[] = $this->trans('Set MaxMind DB path manually or place file at /var/geoip/GeoLite2-Country.mmdb.', [], 'Modules.Psshieldguard.Admin');
+        }
+
+        return [
+            'ready' => $isReady,
+            'lookup_mode' => $lookupMode,
+            'db_path' => $resolvedPath,
+            'db_exists' => $hasDbFile,
+            'library_ok' => $hasGeoIpLibrary,
+            'ps_geolocation_enabled' => $psGeolocationEnabled,
+            'header_trust_enabled' => $headerAllowed,
+            'header_available' => $headerAvailable,
+            'messages' => $messages,
+        ];
+    }
+
+    private function resolveGeoDatabasePathForStatus(string $customPath): string
+    {
+        $candidates = [];
+        if ($customPath !== '') {
+            $candidates[] = $customPath;
+        }
+
+        $candidates[] = _PS_ROOT_DIR_ . '/var/geoip/GeoLite2-Country.mmdb';
+        $candidates[] = _PS_ROOT_DIR_ . '/app/Resources/geoip/GeoLite2-Country.mmdb';
+        $candidates[] = _PS_ROOT_DIR_ . '/app/Resources/geoip/GeoIP2-Country.mmdb';
+        $candidates[] = _PS_ROOT_DIR_ . '/GeoLite2-Country.mmdb';
+
+        foreach ($candidates as $candidate) {
+            if ($candidate !== '' && is_file($candidate) && is_readable($candidate)) {
+                return $candidate;
+            }
+        }
+
+        return $customPath;
     }
 
     private function normalizeCountryList(string $raw): string

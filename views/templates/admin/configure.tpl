@@ -115,6 +115,32 @@
       {l s='Create dedicated country rules here. The resolver is optimized with cache-first lookup and can use trusted headers or local MaxMind database.' d='Modules.Psshieldguard.Admin'}
     </p>
 
+    <div class="pssg-geo-status {if $geo_status.ready}is-ready{else}is-not-ready{/if}">
+      <div class="pssg-geo-status-head">
+        <span class="pssg-dot"></span>
+        {if $geo_status.ready}
+          <strong>{l s='Geo detection status: READY' d='Modules.Psshieldguard.Admin'}</strong>
+        {else}
+          <strong>{l s='Geo detection status: ATTENTION REQUIRED' d='Modules.Psshieldguard.Admin'}</strong>
+        {/if}
+      </div>
+      <ul class="pssg-geo-meta">
+        <li>{l s='Lookup mode:' d='Modules.Psshieldguard.Admin'} <code>{$geo_status.lookup_mode|escape:'htmlall':'UTF-8'}</code></li>
+        <li>{l s='GeoIP library:' d='Modules.Psshieldguard.Admin'} <code>{if $geo_status.library_ok}OK{else}MISSING{/if}</code></li>
+        <li>{l s='DB file:' d='Modules.Psshieldguard.Admin'} <code>{if $geo_status.db_exists}FOUND{else}NOT FOUND{/if}</code></li>
+        <li>{l s='DB path:' d='Modules.Psshieldguard.Admin'} <code>{if $geo_status.db_path}{$geo_status.db_path|escape:'htmlall':'UTF-8'}{else}-{/if}</code></li>
+        <li>{l s='PrestaShop geolocation:' d='Modules.Psshieldguard.Admin'} <code>{if $geo_status.ps_geolocation_enabled}ENABLED{else}DISABLED{/if}</code></li>
+        <li>{l s='Header trust:' d='Modules.Psshieldguard.Admin'} <code>{if $geo_status.header_trust_enabled}ON{else}OFF{/if}</code></li>
+      </ul>
+      {if $geo_status.messages|@count}
+        <ul class="pssg-geo-messages">
+          {foreach from=$geo_status.messages item=msg}
+            <li>{$msg|escape:'htmlall':'UTF-8'}</li>
+          {/foreach}
+        </ul>
+      {/if}
+    </div>
+
     <form method="post" action="{$module_link|escape:'htmlall':'UTF-8'}" class="pssg-geo-form">
       <input type="hidden" name="pssg_token" value="{$csrf_token|escape:'htmlall':'UTF-8'}">
       <input type="hidden" name="submitPsshieldguardGeoRules" value="1">

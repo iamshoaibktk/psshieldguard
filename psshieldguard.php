@@ -137,6 +137,10 @@ class Psshieldguard extends Module
     {
         $output = '';
 
+        if (Tools::isSubmit('submitPsshieldguardFilter')) {
+            $output .= $this->handleFilterSubmit();
+        }
+
         if (Tools::isSubmit('submitPsshieldguardSettings')) {
             $output .= $this->handleSettingsSubmit();
         }
@@ -198,6 +202,25 @@ class Psshieldguard extends Module
         ]);
 
         return $output . $this->display(__FILE__, 'views/templates/admin/configure.tpl');
+    }
+
+    private function handleFilterSubmit(): string
+    {
+        if (!$this->isValidCsrfToken()) {
+            return $this->displayError($this->trans('Invalid security token.', [], 'Modules.Psshieldguard.Admin'));
+        }
+
+        $search = trim((string) Tools::getValue('pssg_search', ''));
+        $limit = min(100, max(10, (int) Tools::getValue('pssg_limit', 25)));
+
+        $redirect = $this->getModuleLink()
+            . '&pssg_page=1'
+            . '&pssg_limit=' . $limit
+            . '&pssg_search=' . urlencode($search);
+
+        Tools::redirectAdmin($redirect);
+
+        return '';
     }
 
     private function registerModuleAutoload(): void

@@ -116,16 +116,30 @@
   <div class="panel pssg-panel">
     <h3><i class="icon-globe"></i> {l s='Advanced IP Management' d='Modules.Psshieldguard.Admin'}</h3>
 
-    <form method="get" action="{$module_link|escape:'htmlall':'UTF-8'}" class="form-inline pssg-filters">
-      <input type="hidden" name="configure" value="psshieldguard">
-      <input type="hidden" name="token" value="{$csrf_token|escape:'htmlall':'UTF-8'}">
+    <form method="post" action="{$module_link|escape:'htmlall':'UTF-8'}" class="form-inline pssg-filters">
+      <input type="hidden" name="pssg_token" value="{$csrf_token|escape:'htmlall':'UTF-8'}">
+      <input type="hidden" name="submitPsshieldguardFilter" value="1">
       <input type="text" class="form-control" name="pssg_search" value="{$filters.search|escape:'htmlall':'UTF-8'}" placeholder="{l s='Search IP or country' d='Modules.Psshieldguard.Admin'}">
       <select class="form-control" name="pssg_limit">
         <option value="25" {if $filters.limit == 25}selected{/if}>25</option>
         <option value="50" {if $filters.limit == 50}selected{/if}>50</option>
         <option value="100" {if $filters.limit == 100}selected{/if}>100</option>
       </select>
-      <button type="submit" class="btn btn-default">{l s='Filter' d='Modules.Psshieldguard.Admin'}</button>
+      <button type="submit" class="btn btn-primary pssg-filter-btn"><i class="icon-search"></i> {l s='Filter' d='Modules.Psshieldguard.Admin'}</button>
+    </form>
+
+    <form method="post" action="{$module_link|escape:'htmlall':'UTF-8'}" class="pssg-quick-action">
+      <input type="hidden" name="pssg_token" value="{$csrf_token|escape:'htmlall':'UTF-8'}">
+      <input type="hidden" name="submitPsshieldguardIpAction" value="1">
+      <input type="text" class="form-control" name="ip_address" placeholder="{l s='Quick action IP (e.g. 203.0.113.10)' d='Modules.Psshieldguard.Admin'}" required>
+      <select class="form-control" name="ip_action">
+        <option value="block">{l s='Block' d='Modules.Psshieldguard.Admin'}</option>
+        <option value="unblock">{l s='Unblock' d='Modules.Psshieldguard.Admin'}</option>
+        <option value="whitelist">{l s='Whitelist' d='Modules.Psshieldguard.Admin'}</option>
+        <option value="unwhitelist">{l s='Unwhitelist' d='Modules.Psshieldguard.Admin'}</option>
+        <option value="remove">{l s='Remove' d='Modules.Psshieldguard.Admin'}</option>
+      </select>
+      <button type="submit" class="btn btn-default"><i class="icon-wrench"></i> {l s='Run Quick Action' d='Modules.Psshieldguard.Admin'}</button>
     </form>
 
     <form method="post" action="{$module_link|escape:'htmlall':'UTF-8'}">
@@ -139,7 +153,7 @@
           <option value="bulk_whitelist">{l s='Bulk Whitelist' d='Modules.Psshieldguard.Admin'}</option>
           <option value="bulk_remove">{l s='Bulk Remove' d='Modules.Psshieldguard.Admin'}</option>
         </select>
-        <button type="submit" class="btn btn-primary">{l s='Apply' d='Modules.Psshieldguard.Admin'}</button>
+        <button type="submit" class="btn btn-primary"><i class="icon-check"></i> {l s='Apply' d='Modules.Psshieldguard.Admin'}</button>
       </div>
 
       <div class="table-responsive">

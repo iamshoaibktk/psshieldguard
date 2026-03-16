@@ -109,6 +109,68 @@
     </div>
   </div>
 
+  <div class="panel pssg-panel pssg-geo-panel">
+    <h3><i class="icon-globe"></i> {l s='Country Access Control' d='Modules.Psshieldguard.Admin'}</h3>
+    <p class="text-muted pssg-geo-help">
+      {l s='Create dedicated country rules here. The resolver is optimized with cache-first lookup and can use trusted headers or local MaxMind database.' d='Modules.Psshieldguard.Admin'}
+    </p>
+
+    <form method="post" action="{$module_link|escape:'htmlall':'UTF-8'}" class="pssg-geo-form">
+      <input type="hidden" name="pssg_token" value="{$csrf_token|escape:'htmlall':'UTF-8'}">
+      <input type="hidden" name="submitPsshieldguardGeoRules" value="1">
+
+      <div class="form-group">
+        <label>{l s='Geo Security Mode' d='Modules.Psshieldguard.Admin'}</label>
+        <select class="form-control" name="PSSHIELDGUARD_GEO_MODE">
+          <option value="off" {if $geo_settings.mode == 'off'}selected{/if}>{l s='Off' d='Modules.Psshieldguard.Admin'}</option>
+          <option value="allow" {if $geo_settings.mode == 'allow'}selected{/if}>{l s='Allowlist (block other countries)' d='Modules.Psshieldguard.Admin'}</option>
+          <option value="block" {if $geo_settings.mode == 'block'}selected{/if}>{l s='Blocklist (block listed countries)' d='Modules.Psshieldguard.Admin'}</option>
+          <option value="throttle" {if $geo_settings.mode == 'throttle'}selected{/if}>{l s='Throttle listed countries' d='Modules.Psshieldguard.Admin'}</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>{l s='Country ISO List' d='Modules.Psshieldguard.Admin'}</label>
+        <textarea class="form-control" name="PSSHIELDGUARD_GEO_COUNTRY_LIST" rows="2" placeholder="{l s='Example: US,GB,DE,FR' d='Modules.Psshieldguard.Admin'}">{$geo_settings.country_list|escape:'htmlall':'UTF-8'}</textarea>
+      </div>
+
+      <div class="pssg-geo-grid">
+        <div class="form-group">
+          <label>{l s='Country Lookup Engine' d='Modules.Psshieldguard.Admin'}</label>
+          <select class="form-control" name="PSSHIELDGUARD_GEO_LOOKUP_MODE">
+            <option value="auto" {if $geo_settings.lookup_mode == 'auto'}selected{/if}>{l s='Auto (headers then MaxMind)' d='Modules.Psshieldguard.Admin'}</option>
+            <option value="header" {if $geo_settings.lookup_mode == 'header'}selected{/if}>{l s='Trusted headers only (fastest)' d='Modules.Psshieldguard.Admin'}</option>
+            <option value="maxmind" {if $geo_settings.lookup_mode == 'maxmind'}selected{/if}>{l s='MaxMind local database only' d='Modules.Psshieldguard.Admin'}</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>{l s='Trust proxy country headers' d='Modules.Psshieldguard.Admin'}</label>
+          <select class="form-control" name="PSSHIELDGUARD_GEO_TRUST_HEADERS">
+            <option value="1" {if $geo_settings.trust_headers|intval === 1}selected{/if}>{l s='Yes' d='Admin.Global'}</option>
+            <option value="0" {if $geo_settings.trust_headers|intval !== 1}selected{/if}>{l s='No' d='Admin.Global'}</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>{l s='MaxMind DB Path (optional)' d='Modules.Psshieldguard.Admin'}</label>
+        <input type="text" class="form-control" name="PSSHIELDGUARD_GEOIP_DB_PATH" value="{$geo_settings.geoip_db_path|escape:'htmlall':'UTF-8'}" placeholder="/path/to/GeoLite2-Country.mmdb">
+      </div>
+
+      <button type="submit" class="btn btn-primary"><i class="icon-save"></i> {l s='Save Country Rules' d='Modules.Psshieldguard.Admin'}</button>
+    </form>
+
+    {if $geo_country_tags|@count}
+      <div class="pssg-country-tags">
+        <strong>{l s='Active country list:' d='Modules.Psshieldguard.Admin'}</strong>
+        {foreach from=$geo_country_tags item=country}
+          <span class="label label-default">{$country|escape:'htmlall':'UTF-8'}</span>
+        {/foreach}
+      </div>
+    {/if}
+  </div>
+
   <div class="panel pssg-panel pssg-settings">
     {$settings_form nofilter}
   </div>

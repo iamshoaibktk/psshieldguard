@@ -36,12 +36,16 @@ class Psshieldguard extends Module
         'PSSHIELDGUARD_HONEYPOT_ENABLED' => 1,
         'PSSHIELDGUARD_GEO_MODE' => 'off',
         'PSSHIELDGUARD_GEO_COUNTRY_LIST' => '',
+        'PSSHIELDGUARD_GEO_LOOKUP_MODE' => 'auto',
+        'PSSHIELDGUARD_GEOIP_DB_PATH' => '',
+        'PSSHIELDGUARD_GEO_TRUST_HEADERS' => 1,
         'PSSHIELDGUARD_LOGIN_PROTECTION_ENABLED' => 1,
         'PSSHIELDGUARD_LOG_REQUESTS' => 1,
         'PSSHIELDGUARD_TRUSTED_PROXIES' => '',
     ];
 
     private const VALID_GEO_MODES = ['off', 'allow', 'block', 'throttle'];
+    private const VALID_GEO_LOOKUP_MODES = ['auto', 'header', 'maxmind'];
 
     private static bool $autoloadRegistered = false;
 
@@ -137,6 +141,10 @@ class Psshieldguard extends Module
     {
         $output = '';
 
+        if (Tools::isSubmit('submitPsshieldguardGeoRules')) {
+            $output .= $this->handleGeoRulesSubmit();
+        }
+
         if (Tools::isSubmit('submitPsshieldguardFilter')) {
             $output .= $this->handleFilterSubmit();
         }
@@ -173,6 +181,7 @@ class Psshieldguard extends Module
 
         $stats = $this->getRepository()->getDashboardStats($shopId);
         $chart = $this->getRepository()->getTrafficSeries($shopId, 60);
+        $geoSettings = $this->getGeoSettings();
 
         $total = (int) ($listing['total'] ?? 0);
         $pages = max(1, (int) ceil($total / max(1, $query['limit'])));
@@ -186,6 +195,8 @@ class Psshieldguard extends Module
             'top_ips' => $this->getRepository()->getTopAttackingIps($shopId),
             'top_countries' => $this->getRepository()->getTopCountries($shopId),
             'top_patterns' => $this->getRepository()->getTopPatterns($shopId),
+            'geo_settings' => $geoSettings,
+            'geo_country_tags' => $this->parseCountryList((string) $geoSettings['country_list']),
             'recent_events' => $this->getRepository()->getRecentEvents($shopId, 30),
             'ip_rows' => $listing['rows'] ?? [],
             'pagination' => [
@@ -330,6 +341,9 @@ class Psshieldguard extends Module
             'honeypot_enabled' => (int) $this->getContextConfigValue('PSSHIELDGUARD_HONEYPOT_ENABLED', 1) === 1,
             'geo_mode' => (string) $this->getContextConfigValue('PSSHIELDGUARD_GEO_MODE', 'off'),
             'geo_country_list' => (string) $this->getContextConfigValue('PSSHIELDGUARD_GEO_COUNTRY_LIST', ''),
+            'geo_lookup_mode' => (string) $this->getContextConfigValue('PSSHIELDGUARD_GEO_LOOKUP_MODE', 'auto'),
+            'geoip_database_path' => (string) $this->getContextConfigValue('PSSHIELDGUARD_GEOIP_DB_PATH', ''),
+            'geo_trust_headers' => (int) $this->getContextConfigValue('PSSHIELDGUARD_GEO_TRUST_HEADERS', 1) === 1,
             'login_protection_enabled' => (int) $this->getContextConfigValue('PSSHIELDGUARD_LOGIN_PROTECTION_ENABLED', 1) === 1,
             'log_requests' => (int) $this->getContextConfigValue('PSSHIELDGUARD_LOG_REQUESTS', 1) === 1,
         ];
@@ -459,11 +473,6 @@ class Psshieldguard extends Module
             return $this->displayError($this->trans('Invalid security token.', [], 'Modules.Psshieldguard.Admin'));
         }
 
-        $geoMode = strtolower(trim((string) Tools::getValue('PSSHIELDGUARD_GEO_MODE', 'off')));
-        if (!in_array($geoMode, self::VALID_GEO_MODES, true)) {
-            $geoMode = 'off';
-        }
-
         $config = [
             'PSSHIELDGUARD_ENABLED' => (int) Tools::getValue('PSSHIELDGUARD_ENABLED', 1) === 1 ? 1 : 0,
             'PSSHIELDGUARD_WINDOW_SECONDS' => max(5, (int) Tools::getValue('PSSHIELDGUARD_WINDOW_SECONDS', 60)),
@@ -480,8 +489,6 @@ class Psshieldguard extends Module
             'PSSHIELDGUARD_BOT_DETECTION_ENABLED' => (int) Tools::getValue('PSSHIELDGUARD_BOT_DETECTION_ENABLED', 1) === 1 ? 1 : 0,
             'PSSHIELDGUARD_PATTERN_DETECTION_ENABLED' => (int) Tools::getValue('PSSHIELDGUARD_PATTERN_DETECTION_ENABLED', 1) === 1 ? 1 : 0,
             'PSSHIELDGUARD_HONEYPOT_ENABLED' => (int) Tools::getValue('PSSHIELDGUARD_HONEYPOT_ENABLED', 1) === 1 ? 1 : 0,
-            'PSSHIELDGUARD_GEO_MODE' => $geoMode,
-            'PSSHIELDGUARD_GEO_COUNTRY_LIST' => trim((string) Tools::getValue('PSSHIELDGUARD_GEO_COUNTRY_LIST', '')),
             'PSSHIELDGUARD_LOGIN_PROTECTION_ENABLED' => (int) Tools::getValue('PSSHIELDGUARD_LOGIN_PROTECTION_ENABLED', 1) === 1 ? 1 : 0,
             'PSSHIELDGUARD_LOG_REQUESTS' => (int) Tools::getValue('PSSHIELDGUARD_LOG_REQUESTS', 1) === 1 ? 1 : 0,
             'PSSHIELDGUARD_TRUSTED_PROXIES' => trim((string) Tools::getValue('PSSHIELDGUARD_TRUSTED_PROXIES', '')),
@@ -504,6 +511,88 @@ class Psshieldguard extends Module
         $this->securityGateway = null;
 
         return $this->displayConfirmation($this->trans('Settings saved successfully.', [], 'Modules.Psshieldguard.Admin'));
+    }
+
+    private function handleGeoRulesSubmit(): string
+    {
+        if (!$this->isValidCsrfToken()) {
+            return $this->displayError($this->trans('Invalid security token.', [], 'Modules.Psshieldguard.Admin'));
+        }
+
+        $mode = strtolower(trim((string) Tools::getValue('PSSHIELDGUARD_GEO_MODE', 'off')));
+        if (!in_array($mode, self::VALID_GEO_MODES, true)) {
+            $mode = 'off';
+        }
+
+        $lookupMode = strtolower(trim((string) Tools::getValue('PSSHIELDGUARD_GEO_LOOKUP_MODE', 'auto')));
+        if (!in_array($lookupMode, self::VALID_GEO_LOOKUP_MODES, true)) {
+            $lookupMode = 'auto';
+        }
+
+        $countryListRaw = (string) Tools::getValue('PSSHIELDGUARD_GEO_COUNTRY_LIST', '');
+        $countryList = $this->normalizeCountryList($countryListRaw);
+        $dbPath = trim((string) Tools::getValue('PSSHIELDGUARD_GEOIP_DB_PATH', ''));
+        $trustHeaders = (int) Tools::getValue('PSSHIELDGUARD_GEO_TRUST_HEADERS', 1) === 1 ? 1 : 0;
+
+        $geoConfig = [
+            'PSSHIELDGUARD_GEO_MODE' => $mode,
+            'PSSHIELDGUARD_GEO_COUNTRY_LIST' => $countryList,
+            'PSSHIELDGUARD_GEO_LOOKUP_MODE' => $lookupMode,
+            'PSSHIELDGUARD_GEOIP_DB_PATH' => $dbPath,
+            'PSSHIELDGUARD_GEO_TRUST_HEADERS' => $trustHeaders,
+        ];
+
+        foreach ($geoConfig as $key => $value) {
+            if (!$this->saveContextConfigValue($key, $value)) {
+                return $this->displayError($this->trans('Failed to save country rules.', [], 'Modules.Psshieldguard.Admin'));
+            }
+        }
+
+        $this->securityGateway = null;
+
+        $output = $this->displayConfirmation($this->trans('Country access rules saved successfully.', [], 'Modules.Psshieldguard.Admin'));
+        if ($lookupMode === 'maxmind' && $dbPath !== '' && !is_file($dbPath)) {
+            $output .= $this->displayWarning($this->trans('MaxMind database path does not exist on disk.', [], 'Modules.Psshieldguard.Admin'));
+        }
+
+        return $output;
+    }
+
+    private function getGeoSettings(): array
+    {
+        return [
+            'mode' => (string) $this->getContextConfigValue('PSSHIELDGUARD_GEO_MODE', 'off'),
+            'country_list' => (string) $this->getContextConfigValue('PSSHIELDGUARD_GEO_COUNTRY_LIST', ''),
+            'lookup_mode' => (string) $this->getContextConfigValue('PSSHIELDGUARD_GEO_LOOKUP_MODE', 'auto'),
+            'geoip_db_path' => (string) $this->getContextConfigValue('PSSHIELDGUARD_GEOIP_DB_PATH', ''),
+            'trust_headers' => (int) $this->getContextConfigValue('PSSHIELDGUARD_GEO_TRUST_HEADERS', 1),
+        ];
+    }
+
+    private function normalizeCountryList(string $raw): string
+    {
+        $normalized = $this->parseCountryList($raw);
+
+        return implode(',', $normalized);
+    }
+
+    /**
+     * @return string[]
+     */
+    private function parseCountryList(string $raw): array
+    {
+        $tokens = preg_split('/[\s,;]+/', strtoupper($raw)) ?: [];
+        $result = [];
+        foreach ($tokens as $token) {
+            $candidate = trim($token);
+            if ($candidate === '' || preg_match('/^[A-Z]{2}$/', $candidate) !== 1) {
+                continue;
+            }
+
+            $result[$candidate] = $candidate;
+        }
+
+        return array_values($result);
     }
 
     private function handleIpActionSubmit(): string
@@ -729,28 +818,6 @@ class Psshieldguard extends Module
                             ['id' => 'honeypot_on', 'value' => 1, 'label' => $this->trans('Yes', [], 'Admin.Global')],
                             ['id' => 'honeypot_off', 'value' => 0, 'label' => $this->trans('No', [], 'Admin.Global')],
                         ],
-                    ],
-                    [
-                        'type' => 'select',
-                        'name' => 'PSSHIELDGUARD_GEO_MODE',
-                        'label' => $this->trans('Geo Security Mode', [], 'Modules.Psshieldguard.Admin'),
-                        'hint' => $this->trans('Choose how country-based traffic rules are applied.', [], 'Modules.Psshieldguard.Admin'),
-                        'options' => [
-                            'query' => [
-                                ['id' => 'off', 'name' => $this->trans('Off', [], 'Modules.Psshieldguard.Admin')],
-                                ['id' => 'allow', 'name' => $this->trans('Allowlist', [], 'Modules.Psshieldguard.Admin')],
-                                ['id' => 'block', 'name' => $this->trans('Blocklist', [], 'Modules.Psshieldguard.Admin')],
-                                ['id' => 'throttle', 'name' => $this->trans('Throttle list', [], 'Modules.Psshieldguard.Admin')],
-                            ],
-                            'id' => 'id',
-                            'name' => 'name',
-                        ],
-                    ],
-                    [
-                        'type' => 'text',
-                        'name' => 'PSSHIELDGUARD_GEO_COUNTRY_LIST',
-                        'label' => $this->trans('Geo Country List (ISO comma-separated)', [], 'Modules.Psshieldguard.Admin'),
-                        'hint' => $this->trans('Countries used by Geo mode, for example: US,GB,DE.', [], 'Modules.Psshieldguard.Admin'),
                     ],
                     [
                         'type' => 'switch',

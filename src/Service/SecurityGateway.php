@@ -71,7 +71,7 @@ class SecurityGateway
             }
         }
 
-        $countryIso = $this->geoSecurity->resolveCountryIso($server, $ipAddress);
+        $countryIso = $this->geoSecurity->resolveCountryIso($server, $ipAddress, $config);
         $ipRow = $this->repository->ensureIpRecord(
             $shopId,
             $ipAddress,

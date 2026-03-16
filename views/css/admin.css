@@ -208,9 +208,40 @@
   background: #f4f8fc;
 }
 
+.pssg-geo-panel {
+  background: linear-gradient(180deg, #fcfdff 0%, #ffffff 100%);
+}
+
+.pssg-geo-help {
+  margin-bottom: 12px;
+}
+
+.pssg-geo-form {
+  display: grid;
+  gap: 10px;
+}
+
+.pssg-geo-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(220px, 1fr));
+  gap: 10px;
+}
+
+.pssg-country-tags {
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
 @media (max-width: 1200px) {
   .pssg-filters,
   .pssg-quick-action {
+    grid-template-columns: 1fr;
+  }
+
+  .pssg-geo-grid {
     grid-template-columns: 1fr;
   }
 

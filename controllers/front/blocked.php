@@ -1,6 +1,17 @@
 <?php
+/**
+ * PS Shield Guard blocked front controller.
+ *
+ * @author    Prestashopai
+ * @copyright 2026 Prestashopai
+ * @license   https://opensource.org/licenses/AFL-3.0 Academic Free License (AFL 3.0)
+ */
 
 declare(strict_types=1);
+
+if (!defined('_PS_VERSION_')) {
+    exit;
+}
 
 class PsshieldguardBlockedModuleFrontController extends ModuleFrontController
 {
@@ -21,7 +32,7 @@ class PsshieldguardBlockedModuleFrontController extends ModuleFrontController
             'status_code' => $statusCode,
             'retry_after' => $retryAfter,
             'reason' => $reason,
-            'message' => $this->module->trans('Access has been temporarily restricted by the site firewall.', [], 'Modules.Psshieldguard.Front'),
+            'message' => $this->trans('Access has been temporarily restricted by the site firewall.', [], 'Modules.Psshieldguard.Front'),
         ]);
 
         $this->setTemplate('module:psshieldguard/views/templates/front/blocked.tpl');

@@ -1,12 +1,21 @@
 <?php
+/**
+ * Country detection and geo policy evaluation service.
+ *
+ * @author    Prestashopai
+ * @copyright 2026 Prestashopai
+ * @license   https://opensource.org/licenses/AFL-3.0 Academic Free License (AFL 3.0)
+ */
 
 declare(strict_types=1);
 
 namespace Psshieldguard\Service;
 
-use Cache;
+if (!defined('_PS_VERSION_')) {
+    exit;
+}
+
 use GeoIp2\Database\Reader;
-use Throwable;
 
 class GeoSecurity
 {
@@ -46,8 +55,8 @@ class GeoSecurity
         }
 
         $cacheKey = 'psshieldguard_geo_' . $runtimeKey;
-        if (Cache::isStored($cacheKey)) {
-            $value = Cache::retrieve($cacheKey);
+        if (\Cache::isStored($cacheKey)) {
+            $value = \Cache::retrieve($cacheKey);
             $cached = $this->normalizeCachePayload($value);
             $cached['from_cache'] = true;
             self::$runtimeCache[$runtimeKey] = $cached;
@@ -81,7 +90,7 @@ class GeoSecurity
             'source' => $source,
             'from_cache' => false,
         ];
-        Cache::store($cacheKey, json_encode(['country' => $country, 'source' => $source]));
+        \Cache::store($cacheKey, json_encode(['country' => $country, 'source' => $source]));
         self::$runtimeCache[$runtimeKey] = $result;
 
         return $result;
@@ -166,7 +175,7 @@ class GeoSecurity
             $result = $reader->country($ipAddress);
 
             return isset($result->country->isoCode) ? (string) $result->country->isoCode : null;
-        } catch (Throwable $e) {
+        } catch (\Throwable $e) {
             unset($e);
 
             return null;

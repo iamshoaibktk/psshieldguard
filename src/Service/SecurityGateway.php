@@ -1,10 +1,20 @@
 <?php
+/**
+ * Main request inspection gateway for PS Shield Guard.
+ *
+ * @author    Prestashopai
+ * @copyright 2026 Prestashopai
+ * @license   https://opensource.org/licenses/AFL-3.0 Academic Free License (AFL 3.0)
+ */
 
 declare(strict_types=1);
 
 namespace Psshieldguard\Service;
 
-use Cache;
+if (!defined('_PS_VERSION_')) {
+    exit;
+}
+
 use Psshieldguard\Repository\SecurityRepository;
 
 class SecurityGateway
@@ -59,8 +69,8 @@ class SecurityGateway
         $userAgent = substr((string) ($server['HTTP_USER_AGENT'] ?? ''), 0, 255);
 
         $cacheBlockKey = 'pssg_block_' . $shopId . '_' . md5($ipAddress);
-        if (Cache::isStored($cacheBlockKey)) {
-            $blockedUntilTs = (int) Cache::retrieve($cacheBlockKey);
+        if (\Cache::isStored($cacheBlockKey)) {
+            $blockedUntilTs = (int) \Cache::retrieve($cacheBlockKey);
             if ($blockedUntilTs === 0 || $blockedUntilTs > $nowTs) {
                 return [
                     'action' => 'block',
@@ -102,7 +112,7 @@ class SecurityGateway
             }
 
             $this->repository->setIpBlockStatus($shopId, $ipAddress, false, 0, null, '', false, $now);
-            Cache::store($cacheBlockKey, 0);
+            \Cache::store($cacheBlockKey, 0);
         }
 
         $rate = $this->rateLimiter->evaluate($ipRow, $nowTs, $config);
@@ -156,10 +166,10 @@ class SecurityGateway
 
         $penalty = (float) ($rate['penalty'] ?? 0);
         if (!empty($bot['is_bot'])) {
-            $penalty += (float) ($bot['score'] ?? 0);
+            $penalty += (float) $bot['score'];
         }
-        $penalty += (float) ($scan['score'] ?? 0);
-        $penalty += (float) ($geo['penalty'] ?? 0);
+        $penalty += (float) $scan['score'];
+        $penalty += (float) $geo['penalty'];
         if ($loginAbuse) {
             $penalty += 18;
         }
@@ -170,10 +180,10 @@ class SecurityGateway
         $repSave = $rep['row'];
         if (!empty($bot['is_bot'])) {
             ++$repSave['bot_hits'];
-            $this->logEvent($shopId, $ipAddress, 'BOT_DETECTED', 2, $requestUri, $method, $userAgent, $countryIso, implode(',', $bot['reasons']), 'monitor', (float) ($bot['score'] ?? 0), $now);
+            $this->logEvent($shopId, $ipAddress, 'BOT_DETECTED', 2, $requestUri, $method, $userAgent, $countryIso, implode(',', $bot['reasons']), 'monitor', (float) $bot['score'], $now);
         }
 
-        foreach ((array) ($scan['matches'] ?? []) as $match) {
+        foreach ($scan['matches'] as $match) {
             ++$repSave['attack_hits'];
             $this->logEvent($shopId, $ipAddress, 'ATTACK_PATTERN', 3, $requestUri, $method, $userAgent, $countryIso, (string) $match, 'monitor', 18, $now);
         }
@@ -201,13 +211,13 @@ class SecurityGateway
 
         $forceBlock = !empty($scan['honeypot'])
             || (($rate['is_blocked'] ?? false) === true)
-            || (($geo['action'] ?? '') === 'block')
-            || (($rep['action'] ?? '') === 'block');
+            || ($geo['action'] === 'block')
+            || ($rep['action'] === 'block');
 
         $forceThrottle = !$forceBlock && (
             (($rate['is_throttled'] ?? false) === true)
-            || (($geo['action'] ?? '') === 'throttle')
-            || (($rep['action'] ?? '') === 'throttle')
+            || ($geo['action'] === 'throttle')
+            || ($rep['action'] === 'throttle')
         );
 
         if ($forceBlock) {
@@ -221,7 +231,7 @@ class SecurityGateway
 
             $this->repository->setIpBlockStatus($shopId, $ipAddress, true, 2, $blockedUntil, $reason, false, $now);
             $this->repository->incrementBlockedRequests($shopId, $ipAddress);
-            Cache::store($cacheBlockKey, strtotime($blockedUntil));
+            \Cache::store($cacheBlockKey, strtotime($blockedUntil));
 
             $this->logEvent($shopId, $ipAddress, 'BLOCK', 3, $requestUri, $method, $userAgent, $countryIso, null, 'block', 0, $now);
 
@@ -234,7 +244,7 @@ class SecurityGateway
 
             $this->repository->setIpBlockStatus($shopId, $ipAddress, true, 1, $blockedUntil, 'throttle', false, $now);
             $this->repository->incrementBlockedRequests($shopId, $ipAddress);
-            Cache::store($cacheBlockKey, strtotime($blockedUntil));
+            \Cache::store($cacheBlockKey, strtotime($blockedUntil));
 
             $this->logEvent($shopId, $ipAddress, 'THROTTLE', 2, $requestUri, $method, $userAgent, $countryIso, null, 'throttle', 0, $now);
 

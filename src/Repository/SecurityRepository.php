@@ -1,18 +1,27 @@
 <?php
+/**
+ * Security data access layer for PS Shield Guard.
+ *
+ * @author    Prestashopai
+ * @copyright 2026 Prestashopai
+ * @license   https://opensource.org/licenses/AFL-3.0 Academic Free License (AFL 3.0)
+ */
 
 declare(strict_types=1);
 
 namespace Psshieldguard\Repository;
 
-use Db;
+if (!defined('_PS_VERSION_')) {
+    exit;
+}
 
 class SecurityRepository
 {
-    private Db $db;
+    private \Db $db;
 
-    public function __construct(?Db $db = null)
+    public function __construct(\Db $db = null)
     {
-        $this->db = $db ?? Db::getInstance();
+        $this->db = $db ?? \Db::getInstance();
     }
 
     public function getIpRecord(int $shopId, string $ipAddress): ?array
@@ -359,7 +368,7 @@ class SecurityRepository
         $countSql = 'SELECT COUNT(*) FROM `' . _DB_PREFIX_ . 'psshieldguard_ip` ip' . $where;
         $total = (int) $this->db->getValue($countSql);
 
-        $sql = 'SELECT ip.*, COALESCE(rep.`score`, 0) AS `score`
+        $sql = 'SELECT ip.*, ROUND(COALESCE(rep.`score`, 0), 2) AS `score`
                 FROM `' . _DB_PREFIX_ . 'psshieldguard_ip` ip
                 LEFT JOIN `' . _DB_PREFIX_ . 'psshieldguard_reputation` rep
                        ON rep.`id_shop` = ip.`id_shop` AND rep.`ip_address` = ip.`ip_address`'

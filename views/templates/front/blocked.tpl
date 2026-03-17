@@ -1,3 +1,11 @@
+{*
+* PS Shield Guard blocked page template.
+*
+* @author    Prestashopai
+* @copyright 2026 Prestashopai
+* @license   https://opensource.org/licenses/AFL-3.0 Academic Free License (AFL 3.0)
+*}
+
 <!doctype html>
 <html lang="en">
 <head>

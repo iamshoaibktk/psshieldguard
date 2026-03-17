@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PS Shield Guard - User Manual</title>
+  <style>
+    :root {
+      --ink: #1f2937;
+      --muted: #4b5563;
+      --line: #d1d5db;
+      --bg: #f8fafc;
+      --brand: #0f766e;
+      --brand-soft: #ecfeff;
+      --danger-soft: #fef2f2;
+      --warn-soft: #fffbeb;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+      color: var(--ink);
+      line-height: 1.55;
+      font-size: 13px;
+      background: #fff;
+    }
+    .page {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 34px 42px 56px;
+    }
+    h1, h2, h3 {
+      color: #0b1324;
+      line-height: 1.25;
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 31px;
+      letter-spacing: -0.3px;
+    }
+    h2 {
+      margin: 32px 0 10px;
+      font-size: 22px;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 6px;
+    }
+    h3 {
+      margin: 24px 0 8px;
+      font-size: 16px;
+    }
+    p { margin: 8px 0; }
+    ul, ol { margin: 6px 0 10px 22px; }
+    li { margin: 4px 0; }
+    code {
+      font-family: Consolas, Menlo, Monaco, monospace;
+      background: #f3f4f6;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 12px;
+    }
+    pre {
+      margin: 10px 0 12px;
+      background: #111827;
+      color: #f9fafb;
+      padding: 12px;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0 14px;
+      font-size: 12px;
+    }
+    th, td {
+      border: 1px solid var(--line);
+      padding: 8px 9px;
+      vertical-align: top;
+      text-align: left;
+    }
+    th {
+      background: #f3f4f6;
+      font-weight: 700;
+    }
+    .hero {
+      border: 1px solid #99f6e4;
+      background: linear-gradient(140deg, #ecfeff 0%, #f0fdf4 100%);
+      border-radius: 14px;
+      padding: 16px 18px;
+      margin: 8px 0 20px;
+    }
+    .meta {
+      color: var(--muted);
+      margin: 0 0 3px;
+      font-size: 12px;
+    }
+    .pill {
+      display: inline-block;
+      margin-right: 8px;
+      margin-top: 4px;
+      border: 1px solid #cbd5e1;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11px;
+      color: #334155;
+      background: #fff;
+    }
+    .card {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 12px;
+      margin: 10px 0 12px;
+      background: #fff;
+    }
+    .note {
+      border-left: 4px solid #0ea5e9;
+      background: #eff6ff;
+      padding: 10px 12px;
+      margin: 11px 0;
+    }
+    .warning {
+      border-left: 4px solid #f59e0b;
+      background: var(--warn-soft);
+      padding: 10px 12px;
+      margin: 11px 0;
+    }
+    .danger {
+      border-left: 4px solid #ef4444;
+      background: var(--danger-soft);
+      padding: 10px 12px;
+      margin: 11px 0;
+    }
+    .toc a {
+      color: #0369a1;
+      text-decoration: none;
+    }
+    .toc li { margin: 3px 0; }
+    .footer {
+      margin-top: 26px;
+      border-top: 1px solid var(--line);
+      padding-top: 10px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+    @media print {
+      .page { padding: 18px 24px; }
+      a { color: inherit; text-decoration: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <h1>PS Shield Guard - Complete Usage Guide</h1>
+    <p class="meta">Module: <strong>psshieldguard</strong> | Platform: <strong>PrestaShop 8+</strong> | Publisher: <strong>Prestashopai</strong></p>
+    <p class="meta">Website: <strong>Prestashopai.com</strong> | Document version: <strong>2.0.0</strong> | Date: <strong>March 17, 2026</strong></p>
+
+    <div class="hero">
+      <p><strong>Purpose</strong>: This manual explains full setup and daily use of PS Shield Guard, from installation to advanced security configuration and operations.</p>
+      <span class="pill">Rate Limiting</span>
+      <span class="pill">Bot Detection</span>
+      <span class="pill">Reputation Scoring</span>
+      <span class="pill">Geo Rules</span>
+      <span class="pill">IP Management</span>
+      <span class="pill">Multishop</span>
+    </div>
+
+    <h2 id="toc">Table of Contents</h2>
+    <ol class="toc">
+      <li><a href="#requirements">Requirements</a></li>
+      <li><a href="#install">Installation</a></li>
+      <li><a href="#first">First-Time Setup</a></li>
+      <li><a href="#dashboard">Dashboard Overview</a></li>
+      <li><a href="#settings">Security Settings (All Fields Explained)</a></li>
+      <li><a href="#geo">Country Access Control (Geo-IP)</a></li>
+      <li><a href="#ip">Advanced IP Management</a></li>
+      <li><a href="#events">Recent Events & Threat Reading</a></li>
+      <li><a href="#multishop">Multishop Scope Behavior</a></li>
+      <li><a href="#responses">Block / Throttle Response Behavior</a></li>
+      <li><a href="#ops">Operational Best Practices</a></li>
+      <li><a href="#troubleshoot">Troubleshooting</a></li>
+      <li><a href="#uninstall">Uninstall / Data Notes</a></li>
+    </ol>
+
+    <h2 id="requirements">1) Requirements</h2>
+    <ul>
+      <li>PrestaShop 8.0 or newer.</li>
+      <li>PHP 8.1+ (recommended for performance and compatibility).</li>
+      <li>MySQL / MariaDB with write access for module tables.</li>
+      <li>Back Office access with module installation permissions.</li>
+    </ul>
+    <p>Optional for advanced Geo-IP:</p>
+    <ul>
+      <li>GeoIP2 library available in your shop stack.</li>
+      <li>MaxMind country database file (<code>.mmdb</code>), if using MaxMind mode.</li>
+      <li>Trusted proxy/CDN headers (Cloudflare or edge gateway) if using header lookup mode.</li>
+    </ul>
+
+    <h2 id="install">2) Installation</h2>
+    <h3>A. Manual Folder Installation</h3>
+    <ol>
+      <li>Copy module folder to <code>/modules/psshieldguard</code>.</li>
+      <li>Open Back Office → <strong>Modules</strong> → <strong>Module Manager</strong>.</li>
+      <li>Search for <strong>PS Shield Guard</strong>.</li>
+      <li>Click <strong>Install</strong>.</li>
+    </ol>
+
+    <h3>B. Zip Upload Installation</h3>
+    <ol>
+      <li>Create a zip named <code>psshieldguard.zip</code>.</li>
+      <li>Important: do not include internal <code>.git</code> folder in release zip.</li>
+      <li>Upload from Back Office Module Manager.</li>
+    </ol>
+
+    <div class="warning">
+      <strong>Packaging warning:</strong> For marketplace/validator use, exclude <code>psshieldguard/.git</code> from your release archive.
+    </div>
+
+    <h2 id="first">3) First-Time Setup</h2>
+    <ol>
+      <li>Open module <strong>Configure</strong>.</li>
+      <li>Confirm <strong>Enable Firewall = Yes</strong>.</li>
+      <li>Start with safe defaults (already preloaded by module).</li>
+      <li>Add your reverse proxy IPs in <code>Trusted Proxy IPs</code> if applicable.</li>
+      <li>Save settings.</li>
+      <li>Monitor dashboard for 24 hours, then tune thresholds.</li>
+    </ol>
+
+    <div class="note">
+      Recommended rollout: start with default thresholds, analyze real traffic, then tighten values gradually. Avoid aggressive hard limits on day one.
+    </div>
+
+    <h2 id="dashboard">4) Dashboard Overview</h2>
+    <p>The configuration page includes these operational panels:</p>
+    <ul>
+      <li><strong>Security Cards</strong>: Total requests, blocked requests, active threats, blocked IPs, bot detections.</li>
+      <li><strong>Traffic Analytics</strong>: Last 60-minute trend lines (requests / blocked / bots).</li>
+      <li><strong>Threat Intelligence</strong>: Top attacking IPs, top countries, top attack patterns.</li>
+      <li><strong>Country Access Control</strong>: Geo policy and lookup engine status.</li>
+      <li><strong>Security Settings</strong>: Main firewall behavior and thresholds.</li>
+      <li><strong>Advanced IP Management</strong>: Search, quick action, bulk actions, status.</li>
+      <li><strong>Recent Security Events</strong>: Event-level activity stream.</li>
+    </ul>
+
+    <h2 id="settings">5) Security Settings (All Fields Explained)</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Field</th>
+          <th>What It Controls</th>
+          <th>Typical Starting Value</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Enable Firewall</td><td>Master switch for module enforcement.</td><td>Yes</td></tr>
+        <tr><td>Sliding Window (seconds)</td><td>Time window for counting recent IP requests.</td><td>60</td></tr>
+        <tr><td>Soft Window Limit</td><td>Request count threshold that starts throttling pressure.</td><td>90</td></tr>
+        <tr><td>Hard Window Limit</td><td>Request count threshold that can trigger blocking.</td><td>180</td></tr>
+        <tr><td>Token Bucket Capacity</td><td>Burst allowance before restriction starts.</td><td>120</td></tr>
+        <tr><td>Token Refill / second</td><td>How quickly request credits recover.</td><td>2</td></tr>
+        <tr><td>Soft Throttle Seconds</td><td>Temporary short suppression interval.</td><td>20</td></tr>
+        <tr><td>Soft Block (minutes)</td><td>Moderate-duration temporary block.</td><td>30</td></tr>
+        <tr><td>Hard Block (minutes)</td><td>Longer block for severe/repeated threats.</td><td>240</td></tr>
+        <tr><td>Reputation Decay / minute</td><td>How fast risk score reduces over time.</td><td>0.8</td></tr>
+        <tr><td>Reputation Throttle Threshold</td><td>Score level where throttle actions begin.</td><td>45</td></tr>
+        <tr><td>Reputation Block Threshold</td><td>Score level where auto-block starts.</td><td>85</td></tr>
+        <tr><td>Enable Bot Detection</td><td>Detects non-human/suspicious clients by UA/header behavior.</td><td>Yes</td></tr>
+        <tr><td>Enable Pattern Detection</td><td>Scans URL/query for known attack signatures.</td><td>Yes</td></tr>
+        <tr><td>Enable Honeypot Detection</td><td>Flags trap endpoint probes (<code>/.env</code>, <code>/.git/config</code>, etc.).</td><td>Yes</td></tr>
+        <tr><td>Enable Login Protection</td><td>Adds penalties for abusive login/admin endpoint activity.</td><td>Yes</td></tr>
+        <tr><td>Log Request Events</td><td>Stores request-level events for analytics dashboards.</td><td>Yes</td></tr>
+        <tr><td>Trusted Proxy IPs</td><td>Comma-separated proxy IPs allowed for forwarded client IP resolution.</td><td>(empty unless needed)</td></tr>
+      </tbody>
+    </table>
+
+    <h3>How Threat Decision Works</h3>
+    <ol>
+      <li>Resolve client IP safely.</li>
+      <li>Load runtime state for IP.</li>
+      <li>Evaluate rate limiter (window + token bucket).</li>
+      <li>Check bot signals and attack signatures.</li>
+      <li>Apply geo policy decision.</li>
+      <li>Update reputation score.</li>
+      <li>Choose action: <strong>allow</strong>, <strong>throttle (429)</strong>, or <strong>block (403)</strong>.</li>
+    </ol>
+
+    <h2 id="geo">6) Country Access Control (Geo-IP)</h2>
+    <h3>Geo Security Modes</h3>
+    <ul>
+      <li><strong>Off</strong>: no geo policy action.</li>
+      <li><strong>Allowlist</strong>: block all countries not in your list.</li>
+      <li><strong>Blocklist</strong>: block listed countries only.</li>
+      <li><strong>Throttle List</strong>: throttle listed countries.</li>
+    </ul>
+
+    <h3>Country Lookup Engine</h3>
+    <ul>
+      <li><strong>Auto</strong>: trusted headers first, MaxMind fallback.</li>
+      <li><strong>Header</strong>: fastest if your proxy/CDN reliably provides country header.</li>
+      <li><strong>MaxMind</strong>: local country DB lookup only.</li>
+    </ul>
+
+    <h3>Geo Setup Steps</h3>
+    <ol>
+      <li>Select mode (<em>allow/block/throttle/off</em>).</li>
+      <li>Enter ISO country list in 2-letter format (example: <code>US,GB,DE,FR</code>).</li>
+      <li>Pick lookup engine mode.</li>
+      <li>If using MaxMind, set readable DB path or use known default location.</li>
+      <li>Save country rules.</li>
+      <li>Use <strong>Test IP Lookup</strong> to confirm result source and country output.</li>
+    </ol>
+
+    <div class="note">
+      Country header usage should only be trusted behind verified infrastructure. If not fully controlled, prefer MaxMind mode.
+    </div>
+
+    <h2 id="ip">7) Advanced IP Management</h2>
+    <h3>Filter & Navigation</h3>
+    <ul>
+      <li>Search by IP or country.</li>
+      <li>Change page size (25/50/100).</li>
+      <li>Use pagination controls to move through results.</li>
+    </ul>
+
+    <h3>Quick Action</h3>
+    <p>Enter one IP and apply direct action:</p>
+    <ul>
+      <li>Block</li>
+      <li>Unblock</li>
+      <li>Whitelist</li>
+      <li>Unwhitelist</li>
+      <li>Remove</li>
+    </ul>
+
+    <h3>Bulk Action</h3>
+    <ol>
+      <li>Select rows using checkboxes.</li>
+      <li>Choose action (bulk block/unblock/whitelist/remove).</li>
+      <li>Click <strong>Apply</strong>.</li>
+    </ol>
+
+    <h3>Status Meaning</h3>
+    <ul>
+      <li><strong>Whitelisted</strong>: bypasses enforcement logic for that IP.</li>
+      <li><strong>Blocked</strong>: denied according to rule/manual action.</li>
+      <li><strong>Monitor</strong>: tracked, not currently blocked.</li>
+    </ul>
+
+    <h2 id="events">8) Recent Events & Threat Reading</h2>
+    <p>Event log entries include event type, IP, action, and URI. Typical event types:</p>
+    <ul>
+      <li><code>REQUEST</code></li>
+      <li><code>BOT_DETECTED</code></li>
+      <li><code>ATTACK_PATTERN</code></li>
+      <li><code>HONEYPOT_TRIGGER</code></li>
+      <li><code>LOGIN_ABUSE</code></li>
+      <li><code>THROTTLE</code></li>
+      <li><code>BLOCK</code></li>
+    </ul>
+
+    <div class="card">
+      <strong>Interpretation tip:</strong>
+      If one IP repeatedly shows <code>ATTACK_PATTERN</code> + <code>BOT_DETECTED</code> before block events, your thresholds are likely balanced well.
+    </div>
+
+    <h2 id="multishop">9) Multishop Scope Behavior</h2>
+    <p>The module follows PrestaShop scope context:</p>
+    <ul>
+      <li><strong>This shop</strong>: settings apply only to current shop.</li>
+      <li><strong>Shop group</strong>: settings shared across group.</li>
+      <li><strong>All shops</strong>: global scope settings.</li>
+    </ul>
+    <p>Current active scope is shown in configuration header as <em>Scope: ...</em>.</p>
+
+    <h2 id="responses">10) Block / Throttle Response Behavior</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Action</th>
+          <th>HTTP Code</th>
+          <th>User Experience</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Allow</td>
+          <td>200</td>
+          <td>Normal page flow.</td>
+        </tr>
+        <tr>
+          <td>Throttle</td>
+          <td>429</td>
+          <td>Temporary suppression with Retry-After.</td>
+        </tr>
+        <tr>
+          <td>Block</td>
+          <td>403</td>
+          <td>Blocked page shown by firewall template.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2 id="ops">11) Operational Best Practices</h2>
+    <ul>
+      <li>Review dashboard every day for first week after activation.</li>
+      <li>Whitelist office/dev/test IPs to avoid accidental lockout.</li>
+      <li>Always register your actual proxy/load balancer IPs in trusted proxies.</li>
+      <li>If false positives appear, adjust soft/hard window and reputation thresholds.</li>
+      <li>If attack volume spikes, temporarily lower limits and increase soft block minutes.</li>
+      <li>Keep MaxMind DB updated if you rely on MaxMind mode.</li>
+    </ul>
+
+    <h2 id="troubleshoot">12) Troubleshooting</h2>
+    <h3>Issue: Legitimate users are blocked</h3>
+    <ul>
+      <li>Increase <code>Soft Window Limit</code> and <code>Hard Window Limit</code>.</li>
+      <li>Check if proxy IPs are configured in <code>Trusted Proxy IPs</code>.</li>
+      <li>Review recent events for repeated pattern/bot penalties.</li>
+    </ul>
+
+    <h3>Issue: Geo panel says ATTENTION REQUIRED</h3>
+    <ul>
+      <li>Verify lookup mode and header trust match infrastructure.</li>
+      <li>If MaxMind is enabled, confirm DB path exists and is readable.</li>
+      <li>Enable PrestaShop geolocation in International settings for easier geo management.</li>
+    </ul>
+
+    <h3>Issue: No chart data</h3>
+    <ul>
+      <li>Ensure traffic exists after enabling module.</li>
+      <li>Check <code>Log Request Events</code> is set to Yes.</li>
+      <li>Confirm Back Office assets load Chart.js in admin context.</li>
+    </ul>
+
+    <h2 id="uninstall">13) Uninstall / Data Notes</h2>
+    <p>On uninstall, module cleanup runs database uninstall script and configuration cleanup. If you need analytics retention, export data before uninstall.</p>
+    <p>Core tables used by module:</p>
+    <ul>
+      <li><code>psshieldguard_ip</code></li>
+      <li><code>psshieldguard_reputation</code></li>
+      <li><code>psshieldguard_events</code></li>
+      <li><code>psshieldguard_settings</code></li>
+    </ul>
+
+    <div class="danger">
+      <strong>Admin safety rule:</strong> keep at least one trusted administrator IP whitelisted before applying aggressive settings.
+    </div>
+
+    <div class="footer">
+      PS Shield Guard by Prestashopai.com | This guide is intended for store admins and technical operators.
+    </div>
+  </div>
+</body>
+</html>

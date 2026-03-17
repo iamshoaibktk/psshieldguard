@@ -1,4 +1,11 @@
 <?php
+/**
+ * PS Shield Guard main module class.
+ *
+ * @author    Prestashopai
+ * @copyright 2026 Prestashopai
+ * @license   https://opensource.org/licenses/AFL-3.0 Academic Free License (AFL 3.0)
+ */
 
 declare(strict_types=1);
 
@@ -63,7 +70,7 @@ class Psshieldguard extends Module
         $this->name = 'psshieldguard';
         $this->tab = 'administration';
         $this->version = '2.0.0';
-        $this->author = 'Shoaib';
+        $this->author = 'Prestashopai';
         $this->need_instance = 0;
         $this->bootstrap = true;
 
@@ -196,7 +203,6 @@ class Psshieldguard extends Module
         $this->context->smarty->assign([
             'module_link' => $this->getModuleLink(),
             'csrf_token' => $this->getCsrfToken(),
-            'settings_form' => $this->renderSettingsForm(),
             'scope_label' => $this->getScopeLabel(),
             'stats' => $stats,
             'top_ips' => $this->getRepository()->getTopAttackingIps($shopId),
@@ -215,13 +221,16 @@ class Psshieldguard extends Module
                 'limit' => $query['limit'],
             ],
             'filters' => $query,
-            'chart_labels' => json_encode($chart['labels'] ?? []),
-            'chart_requests' => json_encode($chart['requests'] ?? []),
-            'chart_blocked' => json_encode($chart['blocked'] ?? []),
-            'chart_bots' => json_encode($chart['bots'] ?? []),
+            'chart_labels_json' => $this->encodeJsonArray($chart['labels'] ?? []),
+            'chart_requests_json' => $this->encodeJsonArray($chart['requests'] ?? []),
+            'chart_blocked_json' => $this->encodeJsonArray($chart['blocked'] ?? []),
+            'chart_bots_json' => $this->encodeJsonArray($chart['bots'] ?? []),
         ]);
 
-        return $output . $this->display(__FILE__, 'views/templates/admin/configure.tpl');
+        $template = $this->display(__FILE__, 'views/templates/admin/configure.tpl');
+        $template = str_replace('<!-- PSSG_SETTINGS_FORM -->', $this->renderSettingsForm(), $template);
+
+        return $output . $template;
     }
 
     private function handleFilterSubmit(): string
@@ -397,12 +406,12 @@ class Psshieldguard extends Module
             return (int) $this->context->shop->id;
         }
 
-        $context = Context::getContext();
-        if (isset($context->shop) && $context->shop instanceof Shop) {
-            return (int) $context->shop->id;
+        $shopId = (int) Shop::getContextShopID();
+        if ($shopId > 0) {
+            return $shopId;
         }
 
-        return 0;
+        return (int) Configuration::get('PS_SHOP_DEFAULT');
     }
 
     private function getScopeContext(): array
@@ -597,7 +606,7 @@ class Psshieldguard extends Module
         $geoService = new GeoSecurity();
         $details = $geoService->resolveCountryDetails($_SERVER, $testIp, $lookupConfig);
 
-        $source = (string) ($details['source'] ?? 'none');
+        $source = (string) $details['source'];
         $country = $details['country'] ?? null;
         $fromCache = !empty($details['from_cache']);
 
@@ -1068,6 +1077,20 @@ class Psshieldguard extends Module
             'message' => $this->trans('Access has been temporarily restricted by the site firewall.', [], 'Modules.Psshieldguard.Front'),
         ]);
 
-        die($this->display(__FILE__, 'views/templates/front/blocked.tpl'));
+        exit($this->display(__FILE__, 'views/templates/front/blocked.tpl'));
+    }
+
+    /**
+     * @param mixed $data
+     */
+    private function encodeJsonArray($data): string
+    {
+        if (!is_array($data)) {
+            return '[]';
+        }
+
+        $json = json_encode($data);
+
+        return is_string($json) ? $json : '[]';
     }
 }

@@ -1,3 +1,10 @@
+/**
+ * PS Shield Guard admin JavaScript.
+ *
+ * @author    Prestashopai
+ * @copyright 2026 Prestashopai
+ * @license   https://opensource.org/licenses/AFL-3.0 Academic Free License (AFL 3.0)
+ */
 (function () {
   'use strict';
 
@@ -13,7 +20,7 @@
     }
 
     var chartCanvas = document.getElementById('pssgTrafficChart');
-    if (!chartCanvas || typeof window.pssgChartData === 'undefined') {
+    if (!chartCanvas) {
       return;
     }
 
@@ -21,7 +28,25 @@
       return;
     }
 
-    var data = window.pssgChartData;
+    var parseDataset = function (value) {
+      if (!value) {
+        return [];
+      }
+
+      try {
+        var decoded = JSON.parse(value);
+        return Array.isArray(decoded) ? decoded : [];
+      } catch (e) {
+        return [];
+      }
+    };
+
+    var data = {
+      labels: parseDataset(chartCanvas.getAttribute('data-chart-labels')),
+      requests: parseDataset(chartCanvas.getAttribute('data-chart-requests')),
+      blocked: parseDataset(chartCanvas.getAttribute('data-chart-blocked')),
+      bots: parseDataset(chartCanvas.getAttribute('data-chart-bots'))
+    };
 
     var majorVersion = 2;
     if (typeof window.Chart.version === 'string') {

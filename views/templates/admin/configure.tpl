@@ -1,3 +1,11 @@
+{*
+* PS Shield Guard module template.
+*
+* @author    Prestashopai
+* @copyright 2026 Prestashopai
+* @license   https://opensource.org/licenses/AFL-3.0 Academic Free License (AFL 3.0)
+*}
+
 <div class="pssg-wrap panel">
   <div class="pssg-header">
     <div>
@@ -59,7 +67,14 @@
     <div class="col-lg-8">
       <div class="panel pssg-panel">
         <h3><i class="icon-bar-chart"></i> {l s='Traffic Analytics (Last 60 Minutes)' d='Modules.Psshieldguard.Admin'}</h3>
-        <canvas id="pssgTrafficChart" height="120"></canvas>
+        <canvas
+          id="pssgTrafficChart"
+          height="120"
+          data-chart-labels="{$chart_labels_json|escape:'htmlall':'UTF-8'}"
+          data-chart-requests="{$chart_requests_json|escape:'htmlall':'UTF-8'}"
+          data-chart-blocked="{$chart_blocked_json|escape:'htmlall':'UTF-8'}"
+          data-chart-bots="{$chart_bots_json|escape:'htmlall':'UTF-8'}"
+        ></canvas>
       </div>
     </div>
     <div class="col-lg-4">
@@ -220,7 +235,7 @@
   </div>
 
   <div class="panel pssg-panel pssg-settings">
-    {$settings_form nofilter}
+    <!-- PSSG_SETTINGS_FORM -->
   </div>
 
   <div class="panel pssg-panel">
@@ -287,7 +302,7 @@
                 <tr>
                   <td><input type="checkbox" name="selected_ips[]" value="{$row.ip_address|escape:'htmlall':'UTF-8'}"></td>
                   <td><code>{$row.ip_address|escape:'htmlall':'UTF-8'}</code></td>
-                  <td><span class="badge">{$row.score|string_format:'%.2f'}</span></td>
+                  <td><span class="badge">{$row.score|escape:'htmlall':'UTF-8'}</span></td>
                   <td>{$row.total_requests|intval}</td>
                   <td>{$row.blocked_requests|intval}</td>
                   <td>{$row.country_iso|default:'--'|escape:'htmlall':'UTF-8'}</td>
@@ -374,12 +389,3 @@
     </div>
   </div>
 </div>
-
-<script>
-window.pssgChartData = {
-  labels: {$chart_labels nofilter},
-  requests: {$chart_requests nofilter},
-  blocked: {$chart_blocked nofilter},
-  bots: {$chart_bots nofilter}
-};
-</script>

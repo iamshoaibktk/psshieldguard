@@ -1,8 +1,19 @@
 <?php
+/**
+ * Sliding-window and token-bucket rate limiter.
+ *
+ * @author    Prestashopai
+ * @copyright 2026 Prestashopai
+ * @license   https://opensource.org/licenses/AFL-3.0 Academic Free License (AFL 3.0)
+ */
 
 declare(strict_types=1);
 
 namespace Psshieldguard\Service;
+
+if (!defined('_PS_VERSION_')) {
+    exit;
+}
 
 class RateLimiter
 {

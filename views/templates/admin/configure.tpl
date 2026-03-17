@@ -187,6 +187,28 @@
       <button type="submit" class="btn btn-primary"><i class="icon-save"></i> {l s='Save Country Rules' d='Modules.Psshieldguard.Admin'}</button>
     </form>
 
+    <div class="pssg-geo-test">
+      <h4><i class="icon-search"></i> {l s='Test IP Lookup' d='Modules.Psshieldguard.Admin'}</h4>
+      <form method="post" action="{$module_link|escape:'htmlall':'UTF-8'}" class="pssg-geo-test-form">
+        <input type="hidden" name="pssg_token" value="{$csrf_token|escape:'htmlall':'UTF-8'}">
+        <input type="hidden" name="submitPsshieldguardGeoTest" value="1">
+        <input type="text" class="form-control" name="pssg_test_ip" value="{if isset($geo_test_result.ip)}{$geo_test_result.ip|escape:'htmlall':'UTF-8'}{/if}" placeholder="{l s='Enter IPv4 or IPv6 (e.g. 8.8.8.8)' d='Modules.Psshieldguard.Admin'}" required>
+        <button type="submit" class="btn btn-default"><i class="icon-play"></i> {l s='Run Test' d='Modules.Psshieldguard.Admin'}</button>
+      </form>
+
+      {if isset($geo_test_result) && $geo_test_result}
+        <div class="pssg-geo-test-result {if $geo_test_result.success}is-success{else}is-fail{/if}">
+          <div><strong>{l s='IP:' d='Modules.Psshieldguard.Admin'}</strong> <code>{$geo_test_result.ip|escape:'htmlall':'UTF-8'}</code></div>
+          <div><strong>{l s='Country:' d='Modules.Psshieldguard.Admin'}</strong> {if $geo_test_result.country}{$geo_test_result.country|escape:'htmlall':'UTF-8'}{else}-{/if}</div>
+          <div><strong>{l s='Source:' d='Modules.Psshieldguard.Admin'}</strong> {$geo_test_result.source_label|escape:'htmlall':'UTF-8'} {if $geo_test_result.from_cache}<span class="label label-default">{l s='cached' d='Modules.Psshieldguard.Admin'}</span>{/if}</div>
+          <div class="pssg-geo-test-message">{$geo_test_result.message|escape:'htmlall':'UTF-8'}</div>
+          {if $geo_test_result.note}
+            <div class="pssg-geo-test-note">{$geo_test_result.note|escape:'htmlall':'UTF-8'}</div>
+          {/if}
+        </div>
+      {/if}
+    </div>
+
     {if $geo_country_tags|@count}
       <div class="pssg-country-tags">
         <strong>{l s='Active country list:' d='Modules.Psshieldguard.Admin'}</strong>

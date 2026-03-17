@@ -53,6 +53,9 @@ class Psshieldguard extends Module
 
     private ?SecurityGateway $securityGateway = null;
 
+    /** @var array<string, mixed>|null */
+    private ?array $geoLookupTestResult = null;
+
     public function __construct()
     {
         $this->registerModuleAutoload();
@@ -141,6 +144,10 @@ class Psshieldguard extends Module
     {
         $output = '';
 
+        if (Tools::isSubmit('submitPsshieldguardGeoTest')) {
+            $output .= $this->handleGeoLookupTestSubmit();
+        }
+
         if (Tools::isSubmit('submitPsshieldguardGeoRules')) {
             $output .= $this->handleGeoRulesSubmit();
         }
@@ -197,6 +204,7 @@ class Psshieldguard extends Module
             'top_patterns' => $this->getRepository()->getTopPatterns($shopId),
             'geo_settings' => $geoSettings,
             'geo_status' => $this->getGeoStatus($geoSettings),
+            'geo_test_result' => $this->geoLookupTestResult,
             'geo_country_tags' => $this->parseCountryList((string) $geoSettings['country_list']),
             'recent_events' => $this->getRepository()->getRecentEvents($shopId, 30),
             'ip_rows' => $listing['rows'] ?? [],
@@ -559,6 +567,61 @@ class Psshieldguard extends Module
         return $output;
     }
 
+    private function handleGeoLookupTestSubmit(): string
+    {
+        if (!$this->isValidCsrfToken()) {
+            return $this->displayError($this->trans('Invalid security token.', [], 'Modules.Psshieldguard.Admin'));
+        }
+
+        $testIp = trim((string) Tools::getValue('pssg_test_ip', ''));
+        if (filter_var($testIp, FILTER_VALIDATE_IP) === false) {
+            return $this->displayError($this->trans('Please enter a valid IPv4 or IPv6 address for testing.', [], 'Modules.Psshieldguard.Admin'));
+        }
+
+        $geoSettings = $this->getGeoSettings();
+        $lookupConfig = [
+            'geo_lookup_mode' => (string) $geoSettings['lookup_mode'],
+            'geoip_database_path' => (string) $geoSettings['geoip_db_path'],
+            'geo_trust_headers' => (int) $geoSettings['trust_headers'] === 1,
+        ];
+
+        $trustedProxiesRaw = (string) $this->getContextConfigValue('PSSHIELDGUARD_TRUSTED_PROXIES', '');
+        $trustedProxies = array_filter(array_map('trim', explode(',', $trustedProxiesRaw)));
+        $resolver = new ClientIpResolver($trustedProxies);
+        $currentVisitorIp = $resolver->resolve($_SERVER);
+        $headerAllowedForThisIp = $currentVisitorIp !== null && $currentVisitorIp === $testIp;
+        if (!$headerAllowedForThisIp) {
+            $lookupConfig['geo_trust_headers'] = false;
+        }
+
+        $geoService = new GeoSecurity();
+        $details = $geoService->resolveCountryDetails($_SERVER, $testIp, $lookupConfig);
+
+        $source = (string) ($details['source'] ?? 'none');
+        $country = $details['country'] ?? null;
+        $fromCache = !empty($details['from_cache']);
+
+        $note = '';
+        if (!$headerAllowedForThisIp && in_array((string) $geoSettings['lookup_mode'], ['auto', 'header'], true)) {
+            $note = $this->trans('Header lookup is only reliable for the current visitor IP. Test forced to MaxMind/no-header path.', [], 'Modules.Psshieldguard.Admin');
+        }
+
+        $this->geoLookupTestResult = [
+            'ip' => $testIp,
+            'country' => $country,
+            'source' => $source,
+            'source_label' => $this->formatGeoSourceLabel($source),
+            'from_cache' => $fromCache,
+            'success' => $country !== null,
+            'message' => $country !== null
+                ? $this->trans('Country resolved successfully.', [], 'Modules.Psshieldguard.Admin')
+                : $this->trans('Country could not be resolved with current lookup settings.', [], 'Modules.Psshieldguard.Admin'),
+            'note' => $note,
+        ];
+
+        return '';
+    }
+
     private function getGeoSettings(): array
     {
         return [
@@ -568,6 +631,23 @@ class Psshieldguard extends Module
             'geoip_db_path' => (string) $this->getContextConfigValue('PSSHIELDGUARD_GEOIP_DB_PATH', ''),
             'trust_headers' => (int) $this->getContextConfigValue('PSSHIELDGUARD_GEO_TRUST_HEADERS', 1),
         ];
+    }
+
+    private function formatGeoSourceLabel(string $source): string
+    {
+        if ($source === 'header') {
+            return $this->trans('Trusted Header', [], 'Modules.Psshieldguard.Admin');
+        }
+
+        if ($source === 'maxmind') {
+            return $this->trans('MaxMind DB', [], 'Modules.Psshieldguard.Admin');
+        }
+
+        if ($source === 'cache') {
+            return $this->trans('Cache', [], 'Modules.Psshieldguard.Admin');
+        }
+
+        return $this->trans('No source', [], 'Modules.Psshieldguard.Admin');
     }
 
     /** @param array<string, mixed> $geoSettings */

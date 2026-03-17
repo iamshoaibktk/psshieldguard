@@ -10,7 +10,7 @@ use Throwable;
 
 class GeoSecurity
 {
-    /** @var array<string, string|null> */
+    /** @var array<string, array{country: string|null, source: string, from_cache: bool}> */
     private static array $runtimeCache = [];
 
     private static ?Reader $reader = null;
@@ -22,6 +22,19 @@ class GeoSecurity
      * @param array<string, mixed> $config
      */
     public function resolveCountryIso(array $server, string $ipAddress, array $config = []): ?string
+    {
+        $details = $this->resolveCountryDetails($server, $ipAddress, $config);
+
+        return $details['country'];
+    }
+
+    /**
+     * @param array<string, mixed> $server
+     * @param array<string, mixed> $config
+     *
+     * @return array{country: string|null, source: string, from_cache: bool}
+     */
+    public function resolveCountryDetails(array $server, string $ipAddress, array $config = []): array
     {
         $lookupMode = strtolower((string) ($config['geo_lookup_mode'] ?? 'auto'));
         $dbPath = trim((string) ($config['geoip_database_path'] ?? ''));
@@ -35,28 +48,43 @@ class GeoSecurity
         $cacheKey = 'psshieldguard_geo_' . $runtimeKey;
         if (Cache::isStored($cacheKey)) {
             $value = Cache::retrieve($cacheKey);
+            $cached = $this->normalizeCachePayload($value);
+            $cached['from_cache'] = true;
+            self::$runtimeCache[$runtimeKey] = $cached;
 
-            $country = is_string($value) && $value !== '' ? $value : null;
-            self::$runtimeCache[$runtimeKey] = $country;
-
-            return $country;
+            return $cached;
         }
 
+        $source = 'none';
         $country = null;
         if (in_array($lookupMode, ['auto', 'header'], true)) {
             $country = $this->resolveFromHeaders($server, $trustHeaders);
+            if ($country !== null) {
+                $source = 'header';
+            }
         }
 
         if ($country === null && in_array($lookupMode, ['auto', 'maxmind'], true)) {
             $country = $this->resolveFromMaxMindDb($ipAddress, $dbPath);
+            if ($country !== null) {
+                $source = 'maxmind';
+            }
         }
 
         $country = $this->sanitizeCountryCode($country);
+        if ($country === null && $source !== 'none') {
+            $source = 'none';
+        }
 
-        Cache::store($cacheKey, $country ?? '');
-        self::$runtimeCache[$runtimeKey] = $country;
+        $result = [
+            'country' => $country,
+            'source' => $source,
+            'from_cache' => false,
+        ];
+        Cache::store($cacheKey, json_encode(['country' => $country, 'source' => $source]));
+        self::$runtimeCache[$runtimeKey] = $result;
 
-        return $country;
+        return $result;
     }
 
     /**
@@ -192,5 +220,41 @@ class GeoSecurity
     private function isLookupCandidateIp(string $ipAddress): bool
     {
         return filter_var($ipAddress, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) !== false;
+    }
+
+    /**
+     * @param mixed $value
+     *
+     * @return array{country: string|null, source: string, from_cache: bool}
+     */
+    private function normalizeCachePayload($value): array
+    {
+        if (is_string($value) && $value !== '') {
+            $decoded = json_decode($value, true);
+            if (is_array($decoded) && array_key_exists('country', $decoded)) {
+                $country = $this->sanitizeCountryCode(isset($decoded['country']) ? (string) $decoded['country'] : null);
+                $source = isset($decoded['source']) ? (string) $decoded['source'] : 'cache';
+
+                return [
+                    'country' => $country,
+                    'source' => $source !== '' ? $source : 'cache',
+                    'from_cache' => true,
+                ];
+            }
+
+            $legacyCountry = $this->sanitizeCountryCode($value);
+
+            return [
+                'country' => $legacyCountry,
+                'source' => $legacyCountry !== null ? 'cache' : 'none',
+                'from_cache' => true,
+            ];
+        }
+
+        return [
+            'country' => null,
+            'source' => 'none',
+            'from_cache' => true,
+        ];
     }
 }

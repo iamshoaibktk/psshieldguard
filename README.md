@@ -1,6 +1,6 @@
-# PS Shield Guard (PrestaShop 8+)
+# PS Shield Guard: free firewall module for PrestaShop 8 and 9
 
-Enterprise-grade security firewall module for PrestaShop 8+, focused on bot mitigation, progressive rate limiting, and threat analytics.
+Firewall module for PrestaShop 8 and 9: blocks scanners and bots, limits request rates step by step and shows what was stopped. Tested on PrestaShop 9.2.2.
 
 ## Key Features
 
@@ -46,8 +46,8 @@ psshieldguard/
 
 ## Install
 
-1. Copy module folder into `/modules/psshieldguard`
-2. Install from Back Office -> Module Manager
+1. Download `psshieldguard-2.0.1.zip` from the [latest release](https://github.com/iamshoaibktk/psshieldguard/releases/latest)
+2. Upload it in Modules > Module Manager > Upload a module
 3. Open Configure and tune thresholds for your traffic profile
 
 ## Database Tables
@@ -63,3 +63,14 @@ psshieldguard/
 - Block response: HTTP `403`
 - Throttle response: HTTP `429`
 - Dashboard charts use Chart.js when available in Back Office assets
+
+## Changelog
+
+**2.0.1**
+- The attack scanner also checks the decoded address, so encoded attacks such as `union%20select`, `%3Cscript` and `..%2f` are caught
+
+## Support
+
+Questions, help with installation or a custom PrestaShop module: iamshoaibktk@gmail.com, [WhatsApp +92 345 9016286](https://wa.me/923459016286) or [Fiverr](https://www.fiverr.com/shoaibktk). For bugs, open an issue in this repository.
+
+More free modules and themes: https://github.com/iamshoaibktk

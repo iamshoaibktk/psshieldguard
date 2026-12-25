@@ -42,11 +42,15 @@ class AttackPatternScanner
     public function scan(string $uri, string $queryString): array
     {
         $target = strtolower($uri . '?' . $queryString);
+        // Attacks arrive URL-encoded ("union%20select", "%3Cscript"), sometimes twice.
+        $decoded = strtolower(urldecode(urldecode($target)));
         $matches = [];
         $score = 0.0;
 
         foreach ($this->patterns as $key => $regex) {
-            if (preg_match($regex, $target) === 1) {
+            // "sql_comment" lists its own encoded form; decoded, it would flag any search with quotes.
+            $subject = $key === 'sql_comment' ? $target : $target . "\n" . $decoded;
+            if (preg_match($regex, $subject) === 1) {
                 $matches[] = $key;
                 $score += 18;
             }

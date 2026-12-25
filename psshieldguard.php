@@ -69,7 +69,7 @@ class Psshieldguard extends Module
 
         $this->name = 'psshieldguard';
         $this->tab = 'administration';
-        $this->version = '2.0.0';
+        $this->version = '2.0.1';
         $this->author = 'Prestashopai';
         $this->need_instance = 0;
         $this->bootstrap = true;
